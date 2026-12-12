@@ -1,59 +1,106 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NontonYuk (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pemesanan tiket bioskop Medan. Versi Laravel ini memakai **database Supabase PostgreSQL yang sama** dengan versi CodeIgniter 4 (`NontonYuk`), dengan kontrak API, UI, dan aset yang identik.
 
-## About Laravel
+- Dokumentasi API: [ReadmeAPI.md](ReadmeAPI.md)
+- Skema database: `../NontonYuk/sekemadatabse.md` dan `../NontonYuk/database/*.sql`
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Katalog 204 film, 19 genre, jadwal tayang per studio/bioskop.
+- Pilih kursi, booking atomik (`FOR UPDATE` + unique constraint, anti double-booking), batalkan tiket.
+- Login/registrasi dengan token Bearer, role `customer` dan `admin`.
+- Panel admin: film, jadwal (anti bentrok, termasuk lintas tengah malam), transaksi, dashboard.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Kebutuhan
 
-## Learning Laravel
+- PHP 8.2+ dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`
+- Composer
+- Akses ke database Supabase PostgreSQL (SSL)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Instalasi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+```
 
-## Laravel Sponsors
+Isi `.env` (bagian database dari Supabase → Connect → Transaction pooler):
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```env
+APP_TIMEZONE=Asia/Jakarta
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-REGION.pooler.supabase.com
+DB_PORT=6543
+DB_DATABASE=postgres
+DB_USERNAME=postgres.PROJECT_REF
+DB_PASSWORD=...
+DB_SSLMODE=require
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+```
 
-### Premium Partners
+Database sudah berisi skema dan data. Jika membuat database baru, jalankan berurutan file di `../NontonYuk/database/` (`01_schema.sql` sampai `06_audit_fixes.sql`).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Menjalankan
 
-## Contributing
+```powershell
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka `http://localhost:8000`.
 
-## Code of Conduct
+| Halaman | URL |
+| --- | --- |
+| Beranda / Sedang Tayang | `/` |
+| Pesan tiket | `/booking/{movieId}` |
+| Tiket saya | `/my-tickets` |
+| Admin | `/admin` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Akun demo (password `password123`): `admin@nontonyuk.id`, `satria@nontonyuk.id`, `hafitz@nontonyuk.id`.
 
-## Security Vulnerabilities
+Sinkronkan jadwal tayang ke hari ini:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+php artisan nontonyuk:schedule
+```
 
-## License
+## Gambar & Aset
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Gambar **tidak dikirim lewat API**. API hanya mengembalikan path teks (mis. `/posters/dune2.jpg`); browser lalu mengunduh file statis tersebut langsung dari folder `public/`.
+
+```
+public/
+├── posters/      204 poster 600x900 (.jpg)
+├── backdrops/    204 backdrop 1280x720 (.jpg)
+├── favicon.ico
+└── assets/js/    api.js ui.js auth.js home.js booking.js tickets.js admin.js
+```
+
+Alurnya: `GET /api/movies` → `poster_path: "/posters/dune2.jpg"` → `ui.js` (`posterUrl()`) membentuk URL → `<img src>` memuat `public/posters/dune2.jpg`. Jika file gagal dimuat, UI menampilkan placeholder gradien. Path admin divalidasi (`/posters/…`, `/backdrops/…`, atau `https://`; tanpa `..`).
+
+## Struktur Singkat
+
+```
+app/Http/Controllers/Api/   Auth, Bioskop, Booking, Admin (+ BaseApiController)
+app/Http/Controllers/WebController.php
+app/Http/Middleware/        CorsMiddleware (security headers), ApiAuthMiddleware
+app/Support/ApiAuth.php     identitas user dari token
+app/Console/Commands/       RefreshSchedule (nontonyuk:schedule)
+routes/web.php, routes/api.php
+resources/views/            layout, partials, halaman Blade
+```
+
+## Keamanan
+
+Query berparameter, token API disimpan sebagai hash SHA-256, rate-limit login/registrasi, email case-insensitive, CORS terkontrol (`CORS_ALLOWED_ORIGINS`), header keamanan, anti-IDOR pada pembatalan tiket, validasi path media.
+
+## Pengujian
+
+```powershell
+php vendor/phpunit/phpunit/phpunit
+```
+
+Catatan PHP 8.6: peringatan *deprecated* dari vendor Laravel disembunyikan di `public/index.php` dan `artisan`; tidak memengaruhi fungsi.
