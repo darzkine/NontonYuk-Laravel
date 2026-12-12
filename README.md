@@ -3,7 +3,7 @@
 Aplikasi pemesanan tiket bioskop Medan. Versi Laravel ini memakai **database Supabase PostgreSQL yang sama** dengan versi CodeIgniter 4 (`NontonYuk`), dengan kontrak API, UI, dan aset yang identik.
 
 - Dokumentasi API: [ReadmeAPI.md](ReadmeAPI.md)
-- Skema database: `../NontonYuk/sekemadatabse.md` dan `../NontonYuk/database/*.sql`
+- Skema database: [sekemadatabse.md](sekemadatabse.md) dan skrip SQL di [database/sql/](database/sql/)
 
 ## Fitur
 
@@ -42,7 +42,7 @@ CACHE_STORE=file
 QUEUE_CONNECTION=sync
 ```
 
-Database sudah berisi skema dan data. Jika membuat database baru, jalankan berurutan file di `../NontonYuk/database/` (`01_schema.sql` sampai `06_audit_fixes.sql`).
+Database sudah berisi skema dan data. Jika membuat database baru, jalankan berurutan file di [database/sql/](database/sql/) (`01_schema.sql` sampai `06_audit_fixes.sql`) lewat Supabase SQL Editor.
 
 ## Menjalankan
 
