@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/readme/hero-banner.svg" alt="NontonYuk (Laravel 12) — Sistem Pemesanan Tiket Bioskop Medan" width="100%"/>
-
 # NontonYuk (Laravel 12)
+
+<img src="docs/readme/hero-banner.svg" alt="NontonYuk (Laravel 12) — Sistem Pemesanan Tiket Bioskop Medan" width="100%"/>
 
 [![Laravel 12](https://img.shields.io/badge/Framework-Laravel%2012.x-9EE82A?style=flat-square&logo=laravel&logoColor=FF2D20&labelColor=134E2A)](https://laravel.com)
 [![PHP 8.2–8.6](https://img.shields.io/badge/PHP-8.2%20--%208.6-E3F9B5?style=flat-square&logo=php&logoColor=9EE82A&labelColor=1A1D1F)](https://www.php.net)
