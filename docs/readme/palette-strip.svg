@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 76" width="960" height="76" role="img" aria-label="Palet Warna Antarmuka NontonYuk">
+  <defs>
+    <style>
+      .f { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .swatch { transition: transform 0.25s ease; }
+      .bar-shimmer { animation: slideGlow 5s ease-in-out infinite; }
+      @keyframes slideGlow {
+        0%, 100% { transform: translateX(-140px); opacity: 0; }
+        20%, 80% { opacity: 0.22; }
+        50% { transform: translateX(980px); opacity: 0.28; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar-shimmer { animation: none !important; }
+      }
+    </style>
+    <clipPath id="pillClip">
+      <rect x="2" y="2" width="956" height="72" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#pillClip)">
+    <rect x="2" y="2" width="956" height="72" rx="18" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.5"/>
+
+    <!-- 6 Swatches matching CSS :root variables in main.blade.php -->
+    <g transform="translate(14, 13)">
+      <rect x="0" y="0" width="148" height="50" rx="12" fill="#134E2A"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#FFFFFF">Forest Primary</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="600" fill="#9EE82A">#134E2A · --forest</text>
+    </g>
+
+    <g transform="translate(170, 13)">
+      <rect x="0" y="0" width="148" height="50" rx="12" fill="#0F6B54"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#FFFFFF">Teal Accent</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="600" fill="#E3F9B5">#0F6B54 · --teal</text>
+    </g>
+
+    <g transform="translate(326, 13)">
+      <rect x="0" y="0" width="156" height="50" rx="12" fill="#9EE82A"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#134E2A">Ticket Lime CTA</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="700" fill="#134E2A">#9EE82A · --lime</text>
+    </g>
+
+    <g transform="translate(490, 13)">
+      <rect x="0" y="0" width="152" height="50" rx="12" fill="#E3F9B5" stroke="#CBE98E"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#134E2A">Lime Soft Badge</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="700" fill="#2E8B22">#E3F9B5 · --lime-soft</text>
+    </g>
+
+    <g transform="translate(650, 13)">
+      <rect x="0" y="0" width="144" height="50" rx="12" fill="#F6F7F5" stroke="#DCE0D7"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#1A1D1F">Warm Paper</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="600" fill="#4B5563">#F6F7F5 · --bg</text>
+    </g>
+
+    <g transform="translate(802, 13)">
+      <rect x="0" y="0" width="144" height="50" rx="12" fill="#1A1D1F"/>
+      <text x="14" y="22" class="f" font-size="11" font-weight="800" fill="#FFFFFF">Charcoal Ink</text>
+      <text x="14" y="38" class="f" font-size="10.5" font-weight="600" fill="#9AA3A0">#1A1D1F · --charcoal</text>
+    </g>
+
+    <!-- Subtle highlight sweep -->
+    <rect x="0" y="0" width="110" height="76" fill="#FFFFFF" opacity="0.18" transform="skewX(-18)" class="bar-shimmer"/>
+  </g>
+</svg>

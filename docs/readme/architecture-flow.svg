@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" width="960" height="230" role="img" aria-label="Alur Arsitektur Client-Server NontonYuk">
+  <defs>
+    <style>
+      .f { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .flow-line { stroke-dasharray: 6 6; animation: dashFlow 1.6s linear infinite; }
+      .flow-line-rev { stroke-dasharray: 5 7; animation: dashFlowRev 2s linear infinite; }
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -24; }
+      }
+      @keyframes dashFlowRev {
+        to { stroke-dashoffset: 24; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-line, .flow-line-rev { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- Soft Cream Canvas matching CSS variable bg (#F6F7F5) -->
+  <rect x="2" y="2" width="956" height="226" rx="24" fill="#F6F7F5" stroke="#DCE0D7" stroke-width="1.5"/>
+
+  <!-- Section Header -->
+  <rect x="24" y="18" width="234" height="24" rx="12" fill="#E3F9B5"/>
+  <text x="141" y="34" text-anchor="middle" class="f" font-size="10.5" font-weight="800" letter-spacing="0.8" fill="#134E2A">ALUR ARSITEKTUR CLIENT-SERVER</text>
+  <text x="272" y="34" class="f" font-size="11.5" font-weight="600" fill="#4B5563">Pemisahan jalur JSON REST API, file gambar statis, dan kunci transaksi PostgreSQL</text>
+
+  <!-- Connectors -->
+  <!-- 1 -> 2 (JSON API & Static GET) -->
+  <line x1="224" y1="108" x2="268" y2="108" stroke="#134E2A" stroke-width="2" class="flow-line"/>
+  <polygon points="268,108 261,103 261,113" fill="#134E2A"/>
+  <line x1="224" y1="158" x2="268" y2="158" stroke="#2E8B22" stroke-width="2" class="flow-line-rev"/>
+  <polygon points="224,158 231,153 231,163" fill="#2E8B22"/>
+
+  <!-- 2 -> 3 (Laravel Transaction) -->
+  <line x1="472" y1="132" x2="516" y2="132" stroke="#134E2A" stroke-width="2" class="flow-line"/>
+  <polygon points="516,132 509,127 509,137" fill="#134E2A"/>
+
+  <!-- 3 -> 4 (Supabase SSL Pooler) -->
+  <line x1="720" y1="132" x2="762" y2="132" stroke="#0F6B54" stroke-width="2" class="flow-line"/>
+  <polygon points="762,132 755,127 755,137" fill="#0F6B54"/>
+
+  <!-- NODE 1: Browser UI -->
+  <g transform="translate(24, 58)">
+    <rect x="0" y="0" width="200" height="148" rx="20" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.4"/>
+    <rect x="16" y="16" width="84" height="22" rx="11" fill="#134E2A"/>
+    <text x="58" y="31" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#9EE82A">1 · CLIENT</text>
+    <text x="16" y="58" class="f" font-size="14" font-weight="800" fill="#1A1D1F">Browser &amp; Blade UI</text>
+    <text x="16" y="78" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• Fetch JSON + Bearer token</text>
+    <text x="16" y="96" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• Render poster via &lt;img src&gt;</text>
+    <text x="16" y="114" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• Fallback gradien otomatis</text>
+    <rect x="16" y="123" width="168" height="16" rx="8" fill="#F6F7F5"/>
+    <text x="100" y="134" text-anchor="middle" class="f" font-size="9.5" font-weight="700" fill="#134E2A">api.js · ui.js · booking.js</text>
+  </g>
+
+  <!-- NODE 2: Laravel 12 HTTP Layer -->
+  <g transform="translate(272, 58)">
+    <rect x="0" y="0" width="200" height="148" rx="20" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.4"/>
+    <rect x="16" y="16" width="96" height="22" rx="11" fill="#134E2A"/>
+    <text x="64" y="31" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#9EE82A">2 · LARAVEL 12</text>
+    <text x="16" y="58" class="f" font-size="14" font-weight="800" fill="#1A1D1F">REST API &amp; Aset</text>
+    <text x="16" y="78" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• /api/* JSON envelope</text>
+    <text x="16" y="96" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• Auth hash SHA-256 + RBAC</text>
+    <text x="16" y="114" class="f" font-size="11.5" font-weight="600" fill="#2E8B22">• public/posters/ (408 JPG)</text>
+    <rect x="16" y="123" width="168" height="16" rx="8" fill="#E3F9B5"/>
+    <text x="100" y="134" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#134E2A">Cors + ApiAuth Middleware</text>
+  </g>
+
+  <!-- NODE 3: Concurrency & Business Guard -->
+  <g transform="translate(520, 58)">
+    <rect x="0" y="0" width="200" height="148" rx="20" fill="#134E2A" stroke="#0F6B54" stroke-width="1.4"/>
+    <rect x="16" y="16" width="110" height="22" rx="11" fill="#9EE82A"/>
+    <text x="71" y="31" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#134E2A">3 · ATOMIC LOCK</text>
+    <text x="16" y="58" class="f" font-size="14" font-weight="800" fill="#FFFFFF">Anti Double-Book</text>
+    <text x="16" y="78" class="f" font-size="11.5" font-weight="500" fill="#D7EADF">• DB::beginTransaction()</text>
+    <text x="16" y="96" class="f" font-size="11.5" font-weight="700" fill="#9EE82A">• SELECT … FOR UPDATE</text>
+    <text x="16" y="114" class="f" font-size="11.5" font-weight="500" fill="#D7EADF">• Cek jam WIB &amp; bentrok</text>
+    <rect x="16" y="123" width="168" height="16" rx="8" fill="#0C381E"/>
+    <text x="100" y="134" text-anchor="middle" class="f" font-size="9.5" font-weight="700" fill="#E3F9B5">uq_showtime_seat constraint</text>
+  </g>
+
+  <!-- NODE 4: Supabase PostgreSQL -->
+  <g transform="translate(766, 58)">
+    <rect x="0" y="0" width="170" height="148" rx="20" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.4"/>
+    <rect x="16" y="16" width="104" height="22" rx="11" fill="#0F6B54"/>
+    <text x="68" y="31" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#FFFFFF">4 · POSTGRESQL</text>
+    <text x="16" y="58" class="f" font-size="14" font-weight="800" fill="#1A1D1F">Supabase 3NF</text>
+    <text x="16" y="78" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• Port 6543 + SSL</text>
+    <text x="16" y="96" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• 9 tabel terelasi 3NF</text>
+    <text x="16" y="114" class="f" font-size="11.5" font-weight="500" fill="#4B5563">• 2 SQL View katalog</text>
+    <rect x="16" y="123" width="138" height="16" rx="8" fill="#F6F7F5"/>
+    <text x="85" y="134" text-anchor="middle" class="f" font-size="9.5" font-weight="700" fill="#0F6B54">Shared dgn proyek CI4</text>
+  </g>
+</svg>

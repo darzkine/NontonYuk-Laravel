@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="NontonYuk — Pemesanan Tiket Bioskop Medan">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#134E2A"/>
+      <stop offset="62%" stop-color="#104728"/>
+      <stop offset="100%" stop-color="#0F6B54"/>
+    </linearGradient>
+    <radialGradient id="screenGlow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#9EE82A" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#9EE82A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambientLime" cx="18%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#9EE82A" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#9EE82A" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .f { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .pulse-dot { animation: dotPulse 2.2s ease-in-out infinite; transform-origin: 48px 52px; }
+      .screen-arc { animation: arcGlow 3.4s ease-in-out infinite; }
+      .seat-pick-1 { animation: pickOne 4.8s ease-in-out infinite; }
+      .seat-pick-2 { animation: pickTwo 4.8s ease-in-out infinite; }
+      .stub-badge { animation: badgePop 4.8s ease-in-out infinite; }
+      .scan-line { animation: scanMove 3.6s ease-in-out infinite; }
+      @keyframes dotPulse {
+        0%, 100% { opacity: 1; r: 4; }
+        50% { opacity: 0.45; r: 5.5; }
+      }
+      @keyframes arcGlow {
+        0%, 100% { opacity: 0.65; }
+        50% { opacity: 1; }
+      }
+      @keyframes pickOne {
+        0%, 12% { fill: #185832; stroke: #2F7A4D; }
+        22%, 86% { fill: #9EE82A; stroke: #B6F31E; }
+        96%, 100% { fill: #185832; stroke: #2F7A4D; }
+      }
+      @keyframes pickTwo {
+        0%, 28% { fill: #185832; stroke: #2F7A4D; }
+        38%, 86% { fill: #9EE82A; stroke: #B6F31E; }
+        96%, 100% { fill: #185832; stroke: #2F7A4D; }
+      }
+      @keyframes badgePop {
+        0%, 34% { fill: #175230; stroke: #2D754B; }
+        42%, 86% { fill: #9EE82A; stroke: #9EE82A; }
+        96%, 100% { fill: #175230; stroke: #2D754B; }
+      }
+      @keyframes scanMove {
+        0%, 100% { transform: translateX(0px); opacity: 0.35; }
+        50% { transform: translateX(188px); opacity: 0.9; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse-dot, .screen-arc, .seat-pick-1, .seat-pick-2, .stub-badge, .scan-line { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- Main Ticket Card -->
+  <rect x="4" y="4" width="952" height="292" rx="28" fill="url(#bgGrad)" stroke="#236B3F" stroke-width="1.5"/>
+  <rect x="4" y="4" width="952" height="292" rx="28" fill="url(#ambientLime)"/>
+
+  <!-- Ticket Perforation Cutouts & Tear Line -->
+  <circle cx="600" cy="4" r="13" fill="#0D1117"/>
+  <circle cx="600" cy="296" r="13" fill="#0D1117"/>
+  <line x1="600" y1="22" x2="600" y2="278" stroke="#E3F9B5" stroke-opacity="0.28" stroke-width="1.6" stroke-dasharray="5 7"/>
+
+  <!-- Top Pill Badge -->
+  <rect x="36" y="36" width="318" height="32" rx="16" fill="#0C381E" stroke="#286D43" stroke-width="1"/>
+  <circle class="pulse-dot" cx="52" cy="52" r="4" fill="#9EE82A"/>
+  <text x="66" y="56" class="f" font-size="11" font-weight="700" letter-spacing="1.1" fill="#E3F9B5">BIOSKOP MEDAN · CLIENT-SERVER 3NF</text>
+
+  <!-- Brand Icon + Wordmark -->
+  <g transform="translate(36, 88)">
+    <rect x="0" y="2" width="52" height="52" rx="15" fill="#0C381E" stroke="#9EE82A" stroke-width="1.5"/>
+    <path d="M13 21.5A2 2 0 0 1 15 19.5h22a2 2 0 0 1 2 2v2.4a3 3 0 0 0 0 5.8v2.4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2v-2.4a3 3 0 0 0 0-5.8v-2.4Z" fill="none" stroke="#9EE82A" stroke-width="2.1"/>
+    <path d="M26 21v3M26 29.5v3" stroke="#9EE82A" stroke-width="2.1" stroke-linecap="round"/>
+
+    <text x="68" y="42" class="f" font-size="44" font-weight="800" letter-spacing="-1.2" fill="#FFFFFF">Nonton<tspan fill="#9EE82A">Yuk</tspan></text>
+    <rect x="318" y="16" width="96" height="24" rx="12" fill="#E3F9B5"/>
+    <text x="366" y="32" text-anchor="middle" class="f" font-size="11" font-weight="800" fill="#134E2A">LARAVEL 12</text>
+  </g>
+
+  <!-- Description -->
+  <text x="36" y="172" class="f" font-size="14" font-weight="500" fill="#D7EADF">Pemesanan tiket bioskop Medan tanpa antre dengan transaksi kursi atomik,</text>
+  <text x="36" y="194" class="f" font-size="14" font-weight="500" fill="#D7EADF">katalog 204 film sinkron dengan versi CodeIgniter 4, dan Supabase PostgreSQL.</text>
+
+  <!-- Bottom Feature Chips -->
+  <g transform="translate(36, 224)">
+    <rect x="0" y="0" width="122" height="34" rx="17" fill="#9EE82A"/>
+    <text x="61" y="21" text-anchor="middle" class="f" font-size="12" font-weight="800" fill="#134E2A">204 Film Aktif</text>
+
+    <rect x="132" y="0" width="128" height="34" rx="17" fill="#165B33" stroke="#2D7A4D" stroke-width="1"/>
+    <text x="196" y="21" text-anchor="middle" class="f" font-size="12" font-weight="700" fill="#E3F9B5">4 Studio Medan</text>
+
+    <rect x="270" y="0" width="144" height="34" rx="17" fill="#165B33" stroke="#2D7A4D" stroke-width="1"/>
+    <text x="342" y="21" text-anchor="middle" class="f" font-size="12" font-weight="700" fill="#E3F9B5">Row Lock · Anti-Race</text>
+
+    <rect x="424" y="0" width="118" height="34" rx="17" fill="#165B33" stroke="#2D7A4D" stroke-width="1"/>
+    <text x="483" y="21" text-anchor="middle" class="f" font-size="12" font-weight="700" fill="#E3F9B5">Asia/Jakarta</text>
+  </g>
+
+  <!-- RIGHT STUB: Live Animated Mini Seat Map & E-Ticket -->
+  <g transform="translate(628, 26)">
+    <rect x="0" y="0" width="300" height="248" rx="20" fill="#0D3B20" stroke="#256D43" stroke-width="1.2"/>
+
+    <!-- Glowing Cinema Screen -->
+    <ellipse cx="150" cy="30" rx="115" ry="26" fill="url(#screenGlow)" class="screen-arc"/>
+    <path d="M52 34 Q150 14 248 34" fill="none" stroke="#9EE82A" stroke-width="3" stroke-linecap="round" class="screen-arc"/>
+    <text x="150" y="48" text-anchor="middle" class="f" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#A6CFAF">LAYAR STUDIO · CP-STUDIO 1</text>
+
+    <!-- 3x5 Mini Seat Matrix -->
+    <!-- Row A -->
+    <g transform="translate(46, 62)">
+      <rect x="0"   y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="17"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">A1</text>
+
+      <rect x="44"  y="0" width="34" height="24" rx="7" fill="#0A2B17" stroke="#1C4B2F"/>
+      <text x="61"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="600" fill="#4E7C5F">A2</text>
+
+      <rect x="88"  y="0" width="34" height="24" rx="7" fill="#0A2B17" stroke="#1C4B2F"/>
+      <text x="105" y="15" text-anchor="middle" class="f" font-size="10" font-weight="600" fill="#4E7C5F">A3</text>
+
+      <rect x="132" y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="149" y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">A4</text>
+
+      <rect x="176" y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="193" y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">A5</text>
+    </g>
+
+    <!-- Row B (Animated Selection B3, B4) -->
+    <g transform="translate(46, 94)">
+      <rect x="0"   y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="17"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">B1</text>
+
+      <rect x="44"  y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="61"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">B2</text>
+
+      <rect x="88"  y="0" width="34" height="24" rx="7" fill="#9EE82A" stroke="#B6F31E" class="seat-pick-1"/>
+      <text x="105" y="15" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#134E2A">B3</text>
+
+      <rect x="132" y="0" width="34" height="24" rx="7" fill="#9EE82A" stroke="#B6F31E" class="seat-pick-2"/>
+      <text x="149" y="15" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#134E2A">B4</text>
+
+      <rect x="176" y="0" width="34" height="24" rx="7" fill="#0A2B17" stroke="#1C4B2F"/>
+      <text x="193" y="15" text-anchor="middle" class="f" font-size="10" font-weight="600" fill="#4E7C5F">B5</text>
+    </g>
+
+    <!-- Row C -->
+    <g transform="translate(46, 126)">
+      <rect x="0"   y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="17"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">C1</text>
+
+      <rect x="44"  y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="61"  y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">C2</text>
+
+      <rect x="88"  y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="105" y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">C3</text>
+
+      <rect x="132" y="0" width="34" height="24" rx="7" fill="#0A2B17" stroke="#1C4B2F"/>
+      <text x="149" y="15" text-anchor="middle" class="f" font-size="10" font-weight="600" fill="#4E7C5F">C4</text>
+
+      <rect x="176" y="0" width="34" height="24" rx="7" fill="#185832" stroke="#2F7A4D"/>
+      <text x="193" y="15" text-anchor="middle" class="f" font-size="10" font-weight="700" fill="#BEE5C8">C5</text>
+    </g>
+
+    <!-- E-Ticket Summary Footer -->
+    <line x1="20" y1="166" x2="280" y2="166" stroke="#256D43" stroke-dasharray="4 4"/>
+    <text x="24" y="188" class="f" font-size="11" font-weight="700" fill="#E3F9B5">KURSI B3, B4 · Rp 90.000</text>
+    <rect x="210" y="174" width="66" height="20" rx="10" fill="#9EE82A" class="stub-badge"/>
+    <text x="243" y="188" text-anchor="middle" class="f" font-size="10" font-weight="800" fill="#134E2A">LOCKED</text>
+
+    <!-- Barcode with subtle laser scan indicator -->
+    <g transform="translate(24, 204)">
+      <rect x="0" y="0" width="252" height="26" rx="6" fill="#092916"/>
+      <g fill="#DDEFE2" opacity="0.82" transform="translate(14, 5)">
+        <rect x="0" width="3" height="16"/><rect x="6" width="1.5" height="16"/><rect x="11" width="4" height="16"/>
+        <rect x="19" width="2" height="16"/><rect x="24" width="1.5" height="16"/><rect x="29" width="5" height="16"/>
+        <rect x="38" width="2" height="16"/><rect x="44" width="3" height="16"/><rect x="51" width="1.5" height="16"/>
+        <rect x="56" width="4" height="16"/><rect x="64" width="2" height="16"/><rect x="70" width="5" height="16"/>
+        <rect x="79" width="1.5" height="16"/><rect x="84" width="3" height="16"/><rect x="91" width="2" height="16"/>
+        <rect x="97" width="4" height="16"/><rect x="105" width="1.5" height="16"/><rect x="110" width="3" height="16"/>
+        <rect x="117" width="5" height="16"/><rect x="126" width="2" height="16"/><rect x="132" width="3" height="16"/>
+        <rect x="139" width="1.5" height="16"/><rect x="144" width="4" height="16"/><rect x="152" width="2" height="16"/>
+        <rect x="158" width="5" height="16"/><rect x="167" width="1.5" height="16"/><rect x="172" width="3" height="16"/>
+        <rect x="179" width="2" height="16"/><rect x="185" width="4" height="16"/><rect x="193" width="1.5" height="16"/>
+        <rect x="198" width="3" height="16"/><rect x="205" width="5" height="16"/><rect x="214" width="2" height="16"/>
+        <rect x="220" width="3" height="16"/>
+      </g>
+      <rect x="16" y="3" width="20" height="20" rx="3" fill="#9EE82A" opacity="0.35" class="scan-line"/>
+    </g>
+  </g>
+</svg>
