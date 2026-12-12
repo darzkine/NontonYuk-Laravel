@@ -20,6 +20,7 @@ Route::get('studios', [BioskopController::class, 'studios']);
 
 // Customer bookings
 Route::post('bookings', [BookingController::class, 'create'])->middleware('apiauth');
+Route::post('bookings/{bookingId}/cancel', [BookingController::class, 'cancel'])->whereNumber('bookingId')->middleware('apiauth');
 Route::get('my-bookings', [BookingController::class, 'index'])->middleware('apiauth');
 
 // Admin area
@@ -37,4 +38,5 @@ Route::prefix('admin')->middleware('apiauth:admin')->group(function () {
     Route::delete('showtimes/{id}', [AdminController::class, 'deleteShowtime'])->whereNumber('id');
 
     Route::get('bookings', [AdminController::class, 'bookings']);
+    Route::post('bookings/{id}/cancel', [AdminController::class, 'cancelBooking'])->whereNumber('id');
 });

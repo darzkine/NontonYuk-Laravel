@@ -13,8 +13,8 @@ class WebController extends Controller
     public function index(): View
     {
         return view('home', [
-            'pageTitle' => 'NontonYuk — Pesan Tiket Bioskop Medan',
-            'activePage' => 'home',
+            'pageTitle' => 'NontonYuk — Pesan Tiket Bioskop Medan Tanpa Antre',
+            'activePage' => 'now',
         ]);
     }
 

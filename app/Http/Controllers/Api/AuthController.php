@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Support\ApiAuth;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -12,17 +13,35 @@ class AuthController extends BaseApiController
 {
     private const LOGIN_MAX_ATTEMPTS = 10;
     private const LOGIN_WINDOW_SECONDS = 60;
+    private const REG_MAX_ATTEMPTS = 6;
+    private const REG_WINDOW_SECONDS = 60;
+
+    // Evaluated on unknown emails so login timing stays uniform.
+    private const DUMMY_BCRYPT_HASH = '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
     public function register(Request $request): JsonResponse
     {
-        $input = $this->payload($request);
-        if (isset($input['email'])) {
-            $input['email'] = mb_strtolower(trim((string) $input['email']));
+        $raw = $this->payload($request);
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
         }
+
+        $ipKey = 'reg_ip_'.md5((string) $request->ip());
+        $regAttempts = (int) Cache::get($ipKey, 0);
+        if ($regAttempts >= self::REG_MAX_ATTEMPTS) {
+            return $this->fail('Terlalu banyak pendaftaran dari koneksi ini. Coba lagi dalam satu menit.', [], 429);
+        }
+
+        $input = [
+            'full_name' => trim((string) ($raw['full_name'] ?? '')),
+            'email' => mb_strtolower(trim((string) ($raw['email'] ?? ''))),
+            'password' => (string) ($raw['password'] ?? ''),
+            'phone' => trim((string) ($raw['phone'] ?? '')) ?: null,
+        ];
 
         $errors = $this->validateFields($input, [
             'full_name' => ['required', 'string', 'min:3', 'max:100'],
-            'email' => ['required', 'email', 'max:100', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'max:72'],
             'phone' => ['nullable', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
         ], [
@@ -36,39 +55,57 @@ class AuthController extends BaseApiController
             return $this->fail('Data pendaftaran belum lengkap.', $errors, 422);
         }
 
-        $now = self::jakartaNow();
-        $fullName = trim((string) $input['full_name']);
-        $email = (string) $input['email'];
+        if (DB::selectOne('SELECT 1 FROM public.users WHERE LOWER(email) = LOWER(?) LIMIT 1', [$input['email']]) !== null) {
+            return $this->fail('Data pendaftaran belum lengkap.', ['email' => 'Email sudah terdaftar.'], 422);
+        }
 
-        $userId = (int) DB::table('users')->insertGetId([
-            'full_name' => $fullName,
-            'email' => $email,
-            'password_hash' => password_hash((string) $input['password'], PASSWORD_BCRYPT),
-            'phone' => trim((string) ($input['phone'] ?? '')) ?: null,
-            'role' => 'customer',
-            'created_at' => $now->format('Y-m-d H:i:s'),
-        ], 'user_id');
-
-        $token = $this->issueToken($userId);
-
-        return $this->created([
-            'token' => $token,
-            'user' => [
-                'user_id' => $userId,
-                'full_name' => $fullName,
-                'email' => $email,
+        try {
+            $now = self::jakartaNow();
+            $userId = (int) DB::table('users')->insertGetId([
+                'full_name' => $input['full_name'],
+                'email' => $input['email'],
+                'password_hash' => password_hash($input['password'], PASSWORD_BCRYPT),
+                'phone' => $input['phone'],
                 'role' => 'customer',
-            ],
-        ], 'Selamat datang di NontonYuk! Akun kamu sudah aktif.');
+                'created_at' => $now->format('Y-m-d H:i:s'),
+            ], 'user_id');
+
+            Cache::put($ipKey, $regAttempts + 1, self::REG_WINDOW_SECONDS);
+            $token = $this->issueToken($userId);
+
+            return $this->created([
+                'token' => $token,
+                'user' => [
+                    'user_id' => $userId,
+                    'full_name' => $input['full_name'],
+                    'email' => $input['email'],
+                    'role' => 'customer',
+                ],
+            ], 'Selamat datang di NontonYuk! Akun kamu sudah aktif.');
+        } catch (QueryException $e) {
+            if (stripos($e->getMessage(), 'email') !== false || stripos($e->getMessage(), 'unique') !== false) {
+                return $this->fail('Data pendaftaran belum lengkap.', ['email' => 'Email sudah terdaftar.'], 422);
+            }
+
+            return $this->fail('Pendaftaran gagal diproses. Silakan coba lagi.', [], 500);
+        }
     }
 
     public function login(Request $request): JsonResponse
     {
-        $input = $this->payload($request);
+        $raw = $this->payload($request);
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
+        }
+
+        $input = [
+            'email' => mb_strtolower(trim((string) ($raw['email'] ?? ''))),
+            'password' => (string) ($raw['password'] ?? ''),
+        ];
 
         $errors = $this->validateFields($input, [
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:100'],
+            'password' => ['required', 'string', 'max:72'],
         ], [
             'email' => 'Email',
             'password' => 'Kata sandi',
@@ -78,26 +115,35 @@ class AuthController extends BaseApiController
             return $this->fail('Email dan kata sandi wajib diisi.', $errors, 422);
         }
 
-        $throttleKey = 'login_'.md5((string) $request->ip());
-        $attempts = (int) Cache::get($throttleKey, 0);
+        $ipKey = 'login_ip_'.md5((string) $request->ip());
+        $emailKey = 'login_em_'.md5($input['email']);
+        $ipAttempts = (int) Cache::get($ipKey, 0);
+        $emailAttempts = (int) Cache::get($emailKey, 0);
 
-        if ($attempts >= self::LOGIN_MAX_ATTEMPTS) {
+        if ($ipAttempts >= self::LOGIN_MAX_ATTEMPTS || $emailAttempts >= self::LOGIN_MAX_ATTEMPTS) {
             return $this->fail('Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.', [], 429);
         }
 
-        $email = mb_strtolower(trim((string) $input['email']));
-        $user = DB::table('users')
-            ->select('user_id', 'full_name', 'email', 'phone', 'role', 'password_hash')
-            ->where('email', $email)
-            ->first();
+        $user = DB::selectOne(
+            'SELECT user_id, full_name, email, phone, role, password_hash
+             FROM public.users
+             WHERE LOWER(email) = LOWER(?)
+             LIMIT 1',
+            [$input['email']]
+        );
 
-        if ($user === null || ! password_verify((string) $input['password'], $user->password_hash)) {
-            Cache::put($throttleKey, $attempts + 1, self::LOGIN_WINDOW_SECONDS);
+        $hash = $user !== null ? (string) $user->password_hash : self::DUMMY_BCRYPT_HASH;
+        $passwordOk = password_verify($input['password'], $hash);
+
+        if ($user === null || ! $passwordOk) {
+            Cache::put($ipKey, $ipAttempts + 1, self::LOGIN_WINDOW_SECONDS);
+            Cache::put($emailKey, $emailAttempts + 1, self::LOGIN_WINDOW_SECONDS);
 
             return $this->fail('Email atau kata sandi salah.', [], 401);
         }
 
-        Cache::forget($throttleKey);
+        Cache::forget($ipKey);
+        Cache::forget($emailKey);
 
         $token = $this->issueToken((int) $user->user_id);
 
@@ -105,20 +151,21 @@ class AuthController extends BaseApiController
             'token' => $token,
             'user' => [
                 'user_id' => (int) $user->user_id,
-                'full_name' => $user->full_name,
-                'email' => $user->email,
-                'role' => $user->role,
+                'full_name' => (string) $user->full_name,
+                'email' => (string) $user->email,
+                'role' => (string) $user->role,
             ],
         ], 'Berhasil masuk. Selamat menonton!');
     }
 
     public function logout(): JsonResponse
     {
-        $user = ApiAuth::user();
-
-        DB::table('users')
-            ->where('user_id', $user['user_id'])
-            ->update(['api_token' => null]);
+        $userId = ApiAuth::id();
+        if ($userId !== null) {
+            DB::table('users')
+                ->where('user_id', $userId)
+                ->update(['api_token' => null]);
+        }
 
         return $this->ok(null, 'Kamu sudah keluar.');
     }

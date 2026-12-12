@@ -15,11 +15,17 @@ class BioskopController extends BaseApiController
     {
         $search = trim((string) $request->query('search', ''));
         $age = trim((string) $request->query('age_rating', ''));
+        $movieId = (int) $request->query('movie_id', 0);
         $limit = (int) $request->query('limit', 12);
-        $limit = $limit > 0 ? min($limit, 50) : 12;
+        $limit = $limit > 0 ? min($limit, 300) : 12;
 
         $sql = 'SELECT * FROM public.v_movies_lengkap_3nf WHERE 1 = 1';
         $params = [];
+
+        if ($movieId > 0) {
+            $sql .= ' AND movie_id = ?';
+            $params[] = $movieId;
+        }
 
         if ($search !== '') {
             $sql .= ' AND (title ILIKE ? OR original_title ILIKE ?)';
@@ -47,6 +53,7 @@ class BioskopController extends BaseApiController
     {
         $sql = 'SELECT * FROM public.v_jadwal_bioskop_medan WHERE 1 = 1';
         $params = [];
+        $now = self::jakartaNow();
 
         $movieId = (int) $request->query('movie_id', 0);
         if ($movieId > 0) {
@@ -58,6 +65,9 @@ class BioskopController extends BaseApiController
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
             $sql .= ' AND show_date = ?';
             $params[] = $date;
+        } elseif ($movieId === 0) {
+            $sql .= ' AND show_date >= ?';
+            $params[] = $now->modify('-7 days')->format('Y-m-d');
         }
 
         $kecamatan = trim((string) $request->query('kecamatan', ''));
@@ -72,10 +82,9 @@ class BioskopController extends BaseApiController
             $params[] = $studioType;
         }
 
-        $sql .= ' ORDER BY show_date ASC, start_time ASC, cinema_name ASC';
+        $sql .= ' ORDER BY show_date ASC, start_time ASC, cinema_name ASC LIMIT 500';
 
         $rows = DB::select($sql, $params);
-        $now = self::jakartaNow();
         $showtimes = [];
 
         foreach ($rows as $row) {
@@ -108,20 +117,25 @@ class BioskopController extends BaseApiController
         $showtime['starts_at'] = $startsAt->format(DATE_ATOM);
 
         $seats = DB::select(
-            'SELECT se.seat_id, se.seat_code, se.row_label, se.seat_number,
-                    CASE WHEN bs.booking_seat_id IS NULL THEN false ELSE true END AS is_booked
+            "SELECT se.seat_id, se.seat_code, se.row_label, se.seat_number,
+                    CASE WHEN active_bs.booking_seat_id IS NULL THEN false ELSE true END AS is_booked
              FROM public.seats se
-             LEFT JOIN public.booking_seats bs
-                    ON bs.seat_id = se.seat_id AND bs.showtime_id = ?
+             LEFT JOIN (
+                 SELECT bs.booking_seat_id, bs.seat_id
+                 FROM public.booking_seats bs
+                 LEFT JOIN public.bookings b ON b.booking_id = bs.booking_id
+                 WHERE bs.showtime_id = ?
+                   AND (b.booking_id IS NULL OR b.payment_status <> 'CANCELLED')
+             ) active_bs ON active_bs.seat_id = se.seat_id
              WHERE se.studio_id = ?
-             ORDER BY se.row_label ASC, se.seat_number ASC',
+             ORDER BY se.row_label ASC, se.seat_number ASC",
             [$showtimeId, $row->studio_id]
         );
 
         $normalised = array_map(static fn (object $seat) => [
             'seat_id' => self::toInt($seat->seat_id),
-            'seat_code' => $seat->seat_code,
-            'row_label' => $seat->row_label,
+            'seat_code' => (string) $seat->seat_code,
+            'row_label' => (string) $seat->row_label,
             'seat_number' => self::toInt($seat->seat_number),
             'is_booked' => self::toBool($seat->is_booked),
         ], $seats);
@@ -137,15 +151,16 @@ class BioskopController extends BaseApiController
         $rows = DB::table('studios')
             ->select('studio_id', 'cinema_name', 'kecamatan', 'address', 'studio_name', 'studio_type', 'capacity', 'base_price')
             ->orderBy('cinema_name', 'ASC')
+            ->orderBy('studio_name', 'ASC')
             ->get();
 
         $studios = $rows->map(static fn (object $row) => [
             'studio_id' => self::toInt($row->studio_id),
-            'cinema_name' => $row->cinema_name,
-            'kecamatan' => $row->kecamatan,
-            'address' => $row->address,
-            'studio_name' => $row->studio_name,
-            'studio_type' => $row->studio_type,
+            'cinema_name' => (string) $row->cinema_name,
+            'kecamatan' => (string) $row->kecamatan,
+            'address' => (string) $row->address,
+            'studio_name' => (string) $row->studio_name,
+            'studio_type' => (string) $row->studio_type,
             'capacity' => self::toInt($row->capacity),
             'base_price' => self::toFloat($row->base_price),
         ])->all();

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\Api\AdminController;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Console\Command;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Keeps the demo schedule aligned with "today" in Asia/Jakarta.
+ * Reuses AdminController::findOverlap() so cross-midnight checks stay in one place.
  */
 class RefreshSchedule extends Command
 {
@@ -39,6 +41,7 @@ class RefreshSchedule extends Command
     {
         $days = max(1, (int) $this->option('days'));
         $today = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+        $admin = new AdminController();
 
         $removed = DB::delete(
             'DELETE FROM public.showtimes sh
@@ -49,7 +52,7 @@ class RefreshSchedule extends Command
 
         $this->warn('Jadwal lampau tanpa transaksi dihapus: '.$removed);
 
-        $movies = DB::table('movies')->pluck('id', 'title')->map(fn ($v) => (int) $v)->all();
+        $movies = DB::table('movies')->select('id', 'title', 'duration_minutes')->get()->keyBy('title');
         $studios = DB::table('studios')->pluck('studio_id', 'studio_name')->map(fn ($v) => (int) $v)->all();
         $created = 0;
 
@@ -58,10 +61,12 @@ class RefreshSchedule extends Command
                 continue;
             }
 
+            $movie = $movies[$movieTitle];
+            $studioId = $studios[$studioName];
             $date = $today->modify('+'.$offset.' day')->format('Y-m-d');
+
             $exists = DB::table('showtimes')
-                ->where('movie_id', $movies[$movieTitle])
-                ->where('studio_id', $studios[$studioName])
+                ->where('studio_id', $studioId)
                 ->where('show_date', $date)
                 ->where('start_time', $time.':00')
                 ->exists();
@@ -70,14 +75,14 @@ class RefreshSchedule extends Command
                 continue;
             }
 
-            if (! $this->fits($studios[$studioName], $date, $time, $this->duration($movies[$movieTitle]))) {
+            if ($admin->findOverlap($studioId, $date, $time.':00', (int) $movie->duration_minutes) !== null) {
                 $this->line("  dilewati (bentrok): {$movieTitle} {$date} {$time}");
                 continue;
             }
 
             DB::table('showtimes')->insert([
-                'movie_id' => $movies[$movieTitle],
-                'studio_id' => $studios[$studioName],
+                'movie_id' => (int) $movie->id,
+                'studio_id' => $studioId,
                 'show_date' => $date,
                 'start_time' => $time.':00',
                 'ticket_price' => $price,
@@ -91,36 +96,5 @@ class RefreshSchedule extends Command
         $this->line("Rentang jadwal sekarang: {$range->first_date} -> {$range->last_date} ({$range->total} jadwal)");
 
         return self::SUCCESS;
-    }
-
-    private function duration(int $movieId): int
-    {
-        return (int) (DB::table('movies')->where('id', $movieId)->value('duration_minutes') ?? 120);
-    }
-
-    private function fits(int $studioId, string $date, string $time, int $duration): bool
-    {
-        $zone = new DateTimeZone('Asia/Jakarta');
-        $start = new DateTimeImmutable($date.' '.$time, $zone);
-        $end = $start->modify('+'.($duration + 15).' minutes');
-
-        $rows = DB::select(
-            'SELECT sh.start_time, m.duration_minutes
-             FROM public.showtimes sh
-             JOIN public.movies m ON m.id = sh.movie_id
-             WHERE sh.studio_id = ? AND sh.show_date = ?',
-            [$studioId, $date]
-        );
-
-        foreach ($rows as $row) {
-            $otherStart = new DateTimeImmutable($date.' '.substr((string) $row->start_time, 0, 8), $zone);
-            $otherEnd = $otherStart->modify('+'.((int) $row->duration_minutes + 15).' minutes');
-
-            if ($start < $otherEnd && $otherStart < $end) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

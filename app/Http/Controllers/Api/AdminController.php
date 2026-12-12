@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\ApiAuth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Admin area: statistics, movie CRUD, showtime CRUD and transaction logs.
+ * Admin area: statistics, movie CRUD, race-safe showtime CRUD with cross-midnight
+ * overlap detection, transaction logs, and booking cancellation.
  */
 class AdminController extends BaseApiController
 {
@@ -35,7 +37,9 @@ class AdminController extends BaseApiController
             "SELECT d::date AS day, COALESCE(SUM(b.total_price), 0) AS revenue
              FROM generate_series((?)::date - 6, (?)::date, interval '1 day') AS d
              LEFT JOIN public.bookings b
-                    ON b.booking_time::date = d::date AND b.payment_status = 'PAID'
+                    ON b.payment_status = 'PAID'
+                   AND b.booking_time >= d::timestamp
+                   AND b.booking_time < (d + interval '1 day')::timestamp
              GROUP BY d
              ORDER BY d ASC",
             [$today, $today]
@@ -70,8 +74,8 @@ class AdminController extends BaseApiController
             'movies' => array_map(fn (object $row) => $this->presentMovie($row), $rows),
             'genres' => $genres->map(static fn (object $row) => [
                 'genre_id' => self::toInt($row->genre_id),
-                'genre_name' => $row->genre_name,
-                'genre_description' => $row->genre_description,
+                'genre_name' => (string) $row->genre_name,
+                'genre_description' => (string) $row->genre_description,
             ])->all(),
         ], 'Daftar film berhasil dimuat.');
     }
@@ -79,13 +83,16 @@ class AdminController extends BaseApiController
     public function createMovie(Request $request): JsonResponse
     {
         $input = $this->payload($request);
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
+        }
 
-        if (($errors = $this->validateMovie($input)) !== []) {
+        if (($errors = $this->validateMovie($input, true)) !== []) {
             return $this->fail('Data film belum lengkap.', $errors, 422);
         }
 
         $movieId = DB::transaction(function () use ($input): int {
-            $id = (int) DB::table('movies')->insertGetId($this->movieColumns($input), 'id');
+            $id = (int) DB::table('movies')->insertGetId($this->movieColumns($input, null), 'id');
             $this->syncGenres($id, $input['genre_ids'] ?? []);
 
             return $id;
@@ -97,18 +104,24 @@ class AdminController extends BaseApiController
     public function updateMovie(Request $request, int $id): JsonResponse
     {
         $input = $this->payload($request);
-        if ($this->findMovie($id) === null) {
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
+        }
+
+        $existing = $this->findMovie($id);
+        if ($existing === null) {
             return $this->fail('Film tidak ditemukan.', [], 404);
         }
 
-        if (($errors = $this->validateMovie($input)) !== []) {
+        $requireGenres = array_key_exists('genre_ids', $input);
+        if (($errors = $this->validateMovie($input, $requireGenres)) !== []) {
             return $this->fail('Data film belum lengkap.', $errors, 422);
         }
 
-        DB::transaction(function () use ($id, $input): void {
-            DB::table('movies')->where('id', $id)->update($this->movieColumns($input));
+        DB::transaction(function () use ($id, $input, $existing, $requireGenres): void {
+            DB::table('movies')->where('id', $id)->update($this->movieColumns($input, $existing));
 
-            if (array_key_exists('genre_ids', $input)) {
+            if ($requireGenres) {
                 $this->syncGenres($id, $input['genre_ids']);
             }
         });
@@ -139,33 +152,38 @@ class AdminController extends BaseApiController
     public function showtimes(): JsonResponse
     {
         $rows = DB::select(
-            'SELECT sh.showtime_id, sh.show_date, sh.start_time, sh.ticket_price,
+            "SELECT sh.showtime_id, sh.show_date, sh.start_time, sh.ticket_price,
                     sh.movie_id, sh.studio_id,
                     m.title AS movie_title, m.duration_minutes, m.age_rating, m.poster_path,
                     st.cinema_name, st.kecamatan, st.studio_name, st.studio_type,
-                    (SELECT count(*) FROM public.bookings b WHERE b.showtime_id = sh.showtime_id) AS bookings_count
+                    (SELECT count(*) FROM public.bookings b
+                     WHERE b.showtime_id = sh.showtime_id AND b.payment_status <> 'CANCELLED') AS bookings_count,
+                    (SELECT count(*) FROM public.bookings b
+                     WHERE b.showtime_id = sh.showtime_id) AS total_bookings_count
              FROM public.showtimes sh
              JOIN public.movies m ON m.id = sh.movie_id
              JOIN public.studios st ON st.studio_id = sh.studio_id
-             ORDER BY sh.show_date DESC, sh.start_time ASC'
+             ORDER BY sh.show_date DESC, sh.start_time ASC
+             LIMIT 400"
         );
 
         $showtimes = array_map(static fn (object $row) => [
             'showtime_id' => self::toInt($row->showtime_id),
             'movie_id' => self::toInt($row->movie_id),
             'studio_id' => self::toInt($row->studio_id),
-            'movie_title' => $row->movie_title,
+            'movie_title' => (string) $row->movie_title,
             'duration_minutes' => self::toInt($row->duration_minutes),
-            'age_rating' => $row->age_rating,
-            'poster_path' => $row->poster_path,
-            'cinema_name' => $row->cinema_name,
-            'kecamatan' => $row->kecamatan,
-            'studio_name' => $row->studio_name,
-            'studio_type' => $row->studio_type,
-            'show_date' => $row->show_date,
+            'age_rating' => (string) $row->age_rating,
+            'poster_path' => (string) $row->poster_path,
+            'cinema_name' => (string) $row->cinema_name,
+            'kecamatan' => (string) $row->kecamatan,
+            'studio_name' => (string) $row->studio_name,
+            'studio_type' => (string) $row->studio_type,
+            'show_date' => (string) $row->show_date,
             'start_time' => substr((string) $row->start_time, 0, 5),
             'ticket_price' => self::toFloat($row->ticket_price),
             'bookings_count' => self::toInt($row->bookings_count),
+            'total_bookings_count' => self::toInt($row->total_bookings_count),
         ], $rows);
 
         return $this->ok(['showtimes' => $showtimes], 'Daftar jadwal berhasil dimuat.');
@@ -174,57 +192,110 @@ class AdminController extends BaseApiController
     public function createShowtime(Request $request): JsonResponse
     {
         $input = $this->payload($request);
-        $result = $this->prepareShowtime($input);
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
+        }
 
+        $result = $this->prepareShowtime($input);
         if ($result instanceof JsonResponse) {
             return $result;
         }
 
         [$movie, $studio, $payload] = $result;
 
-        if (($conflict = $this->findOverlap($studio, $payload['show_date'], $payload['start_time'], $movie)) !== null) {
-            return $this->overlapResponse($conflict);
+        try {
+            DB::beginTransaction();
+            DB::selectOne('SELECT studio_id FROM public.studios WHERE studio_id = ? FOR UPDATE', [(int) $studio['studio_id']]);
+
+            if (($conflict = $this->findOverlap((int) $studio['studio_id'], $payload['show_date'], $payload['start_time'], (int) $movie['duration_minutes'])) !== null) {
+                DB::rollBack();
+
+                return $this->overlapResponse($conflict);
+            }
+
+            $showtimeId = (int) DB::table('showtimes')->insertGetId($payload, 'showtime_id');
+            DB::commit();
+
+            return $this->created([
+                'showtime_id' => $showtimeId,
+                'show_date' => $payload['show_date'],
+                'start_time' => substr($payload['start_time'], 0, 5),
+                'movie_title' => $movie['title'],
+                'studio_name' => $studio['studio_name'],
+            ], 'Jadwal berhasil ditambahkan.');
+        } catch (\Throwable) {
+            DB::rollBack();
+
+            return $this->fail('Gagal menyimpan jadwal. Silakan coba lagi.', [], 500);
         }
-
-        $showtimeId = (int) DB::table('showtimes')->insertGetId($payload, 'showtime_id');
-
-        return $this->created([
-            'showtime_id' => $showtimeId,
-            'show_date' => $payload['show_date'],
-            'start_time' => substr($payload['start_time'], 0, 5),
-            'movie_title' => $movie['title'],
-            'studio_name' => $studio['studio_name'],
-        ], 'Jadwal berhasil ditambahkan.');
     }
 
     public function updateShowtime(Request $request, int $id): JsonResponse
     {
-        if (! DB::table('showtimes')->where('showtime_id', $id)->exists()) {
-            return $this->fail('Jadwal tidak ditemukan.', [], 404);
+        $input = $this->payload($request);
+        if ($this->malformedJson) {
+            return $this->fail('Format JSON tidak valid.', [], 400);
         }
 
-        $input = $this->payload($request);
         $result = $this->prepareShowtime($input);
-
         if ($result instanceof JsonResponse) {
             return $result;
         }
 
         [$movie, $studio, $payload] = $result;
 
-        if (($conflict = $this->findOverlap($studio, $payload['show_date'], $payload['start_time'], $movie, $id)) !== null) {
-            return $this->overlapResponse($conflict);
+        try {
+            DB::beginTransaction();
+
+            $existing = DB::selectOne('SELECT showtime_id, studio_id FROM public.showtimes WHERE showtime_id = ? FOR UPDATE', [$id]);
+            if ($existing === null) {
+                DB::rollBack();
+
+                return $this->fail('Jadwal tidak ditemukan.', [], 404);
+            }
+
+            $studiosToLock = array_values(array_unique([(int) $existing->studio_id, (int) $studio['studio_id']]));
+            sort($studiosToLock);
+            foreach ($studiosToLock as $sid) {
+                DB::selectOne('SELECT studio_id FROM public.studios WHERE studio_id = ? FOR UPDATE', [$sid]);
+            }
+
+            $activeBookings = (int) DB::selectOne(
+                "SELECT COUNT(*) AS cnt FROM public.bookings WHERE showtime_id = ? AND payment_status <> 'CANCELLED'",
+                [$id]
+            )->cnt;
+
+            if ($activeBookings > 0 && (int) $existing->studio_id !== (int) $studio['studio_id']) {
+                DB::rollBack();
+
+                return $this->fail(
+                    'Studio tidak dapat diubah karena jadwal ini sudah memiliki '.$activeBookings.' tiket aktif.',
+                    ['studio_id' => 'Batalkan tiket aktif terlebih dahulu jika ingin memindahkan studio.'],
+                    409
+                );
+            }
+
+            if (($conflict = $this->findOverlap((int) $studio['studio_id'], $payload['show_date'], $payload['start_time'], (int) $movie['duration_minutes'], $id)) !== null) {
+                DB::rollBack();
+
+                return $this->overlapResponse($conflict);
+            }
+
+            DB::table('showtimes')->where('showtime_id', $id)->update($payload);
+            DB::commit();
+
+            return $this->ok([
+                'showtime_id' => $id,
+                'show_date' => $payload['show_date'],
+                'start_time' => substr($payload['start_time'], 0, 5),
+                'movie_title' => $movie['title'],
+                'studio_name' => $studio['studio_name'],
+            ], 'Jadwal berhasil diperbarui.');
+        } catch (\Throwable) {
+            DB::rollBack();
+
+            return $this->fail('Gagal memperbarui jadwal. Silakan coba lagi.', [], 500);
         }
-
-        DB::table('showtimes')->where('showtime_id', $id)->update($payload);
-
-        return $this->ok([
-            'showtime_id' => $id,
-            'show_date' => $payload['show_date'],
-            'start_time' => substr($payload['start_time'], 0, 5),
-            'movie_title' => $movie['title'],
-            'studio_name' => $studio['studio_name'],
-        ], 'Jadwal berhasil diperbarui.');
     }
 
     public function deleteShowtime(int $id): JsonResponse
@@ -236,8 +307,8 @@ class AdminController extends BaseApiController
         $bookings = DB::table('bookings')->where('showtime_id', $id)->count();
         if ($bookings > 0) {
             return $this->fail(
-                'Jadwal ini sudah punya '.$bookings.' transaksi sehingga tidak bisa dihapus.',
-                ['showtime_id' => 'Batalkan atau pindahkan transaksi terlebih dahulu.'],
+                'Jadwal ini sudah punya '.$bookings.' riwayat transaksi sehingga tidak bisa dihapus.',
+                ['showtime_id' => 'Riwayat transaksi dijaga agar laporan keuangan tetap akurat.'],
                 409
             );
         }
@@ -249,7 +320,7 @@ class AdminController extends BaseApiController
 
     public function bookings(Request $request): JsonResponse
     {
-        $sql = "SELECT b.booking_code, b.booking_time, b.customer_name, b.customer_email,
+        $sql = "SELECT b.booking_id, b.booking_code, b.booking_time, b.customer_name, b.customer_email,
                        b.total_price, b.payment_status,
                        sh.show_date, sh.start_time,
                        m.title AS movie_title,
@@ -267,32 +338,38 @@ class AdminController extends BaseApiController
 
         $date = trim((string) $request->query('date', ''));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
-            $sql .= ' AND b.booking_time::date = ?';
+            $sql .= ' AND b.booking_time >= ?::timestamp AND b.booking_time < (?::date + 1)::timestamp';
+            $params[] = $date.' 00:00:00';
             $params[] = $date;
         }
 
         $search = trim((string) $request->query('search', ''));
         if ($search !== '') {
-            $sql .= ' AND b.booking_code ILIKE ?';
-            $params[] = '%'.$search.'%';
+            $sql .= ' AND (b.booking_code ILIKE ? OR b.customer_name ILIKE ? OR b.customer_email ILIKE ?)';
+            $needle = '%'.$search.'%';
+            $params[] = $needle;
+            $params[] = $needle;
+            $params[] = $needle;
         }
 
         $sql .= ' GROUP BY b.booking_id, sh.show_date, sh.start_time, m.title, st.cinema_name, st.studio_name
-                  ORDER BY b.booking_time DESC';
+                  ORDER BY b.booking_time DESC
+                  LIMIT 300';
 
         $rows = DB::select($sql, $params);
 
         $bookings = array_map(static fn (object $row) => [
-            'booking_code' => $row->booking_code,
-            'booking_time' => $row->booking_time,
-            'customer_name' => $row->customer_name,
-            'customer_email' => $row->customer_email,
+            'booking_id' => self::toInt($row->booking_id),
+            'booking_code' => (string) $row->booking_code,
+            'booking_time' => (string) $row->booking_time,
+            'customer_name' => (string) $row->customer_name,
+            'customer_email' => (string) $row->customer_email,
             'total_price' => self::toFloat($row->total_price),
-            'payment_status' => $row->payment_status,
-            'movie_title' => $row->movie_title,
-            'cinema_name' => $row->cinema_name,
-            'studio_name' => $row->studio_name,
-            'show_date' => $row->show_date,
+            'payment_status' => (string) $row->payment_status,
+            'movie_title' => (string) $row->movie_title,
+            'cinema_name' => (string) $row->cinema_name,
+            'studio_name' => (string) $row->studio_name,
+            'show_date' => (string) $row->show_date,
             'start_time' => substr((string) $row->start_time, 0, 5),
             'seat_codes' => self::toList($row->seat_codes),
             'seat_count' => self::toInt($row->seat_count),
@@ -311,10 +388,15 @@ class AdminController extends BaseApiController
         ], 'Transaksi berhasil dimuat.');
     }
 
+    public function cancelBooking(int $id): JsonResponse
+    {
+        return (new BookingController())->cancelBookingRecord($id, ApiAuth::id(), true);
+    }
+
     /**
      * @return array<string, string>
      */
-    private function validateMovie(array $input): array
+    private function validateMovie(array $input, bool $requireGenres): array
     {
         $errors = $this->validateFields($input, [
             'title' => ['required', 'string', 'max:255'],
@@ -346,30 +428,56 @@ class AdminController extends BaseApiController
             'vote_count.gte' => 'Jumlah vote harus bilangan bulat positif.',
         ]);
 
-        if ($errors !== []) {
-            return $errors;
-        }
-
-        if (array_key_exists('genre_ids', $input)) {
-            if (! is_array($input['genre_ids']) || $input['genre_ids'] === []) {
-                return ['genre_ids' => 'Pilih minimal satu genre.'];
-            }
-
-            $ids = array_values(array_unique(array_map('intval', $input['genre_ids'])));
-            $found = DB::table('genres')->whereIn('genre_id', $ids)->count();
-            if ($found !== count($ids)) {
-                return ['genre_ids' => 'Ada genre yang tidak dikenal.'];
+        foreach (['poster_path' => 'Poster', 'backdrop_path' => 'Backdrop'] as $field => $label) {
+            $val = trim((string) ($input[$field] ?? ''));
+            if ($val !== '' && ! self::isSafeMediaPath($val)) {
+                $errors[$field] = $label.' harus berupa path lokal (/posters/... atau /backdrops/...) atau URL HTTPS gambar yang aman.';
             }
         }
 
-        return [];
+        if ($requireGenres) {
+            if (! isset($input['genre_ids']) || ! is_array($input['genre_ids']) || $input['genre_ids'] === []) {
+                $errors['genre_ids'] = 'Pilih minimal satu genre.';
+            } else {
+                $ids = array_values(array_unique(array_filter(array_map('intval', $input['genre_ids']), static fn (int $v) => $v > 0)));
+                if ($ids === [] || DB::table('genres')->whereIn('genre_id', $ids)->count() !== count($ids)) {
+                    $errors['genre_ids'] = 'Ada genre yang tidak dikenal.';
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    public static function isSafeMediaPath(string $path): bool
+    {
+        if (str_contains($path, '..') || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
+            return false;
+        }
+        if (str_starts_with($path, '/')) {
+            return preg_match('#^/[A-Za-z0-9_\-./]+$#', $path) === 1;
+        }
+        if (str_starts_with($path, 'https://')) {
+            return filter_var($path, FILTER_VALIDATE_URL) !== false;
+        }
+
+        return false;
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function movieColumns(array $input): array
+    private function movieColumns(array $input, ?array $existing): array
     {
+        $defaultPop = $existing !== null ? (float) ($existing['popularity'] ?? 0) : 0.0;
+        $pop = array_key_exists('popularity', $input) && $input['popularity'] !== null && $input['popularity'] !== ''
+            ? (float) $input['popularity']
+            : $defaultPop;
+
+        if ($existing !== null && $pop === 0.0 && $defaultPop > 0.0 && empty($input['keep_zero_popularity'])) {
+            $pop = $defaultPop;
+        }
+
         return [
             'title' => trim((string) $input['title']),
             'original_title' => trim((string) $input['original_title']),
@@ -379,7 +487,7 @@ class AdminController extends BaseApiController
             'age_rating' => $input['age_rating'],
             'vote_average' => (float) ($input['vote_average'] ?? 0),
             'vote_count' => (int) ($input['vote_count'] ?? 0),
-            'popularity' => (float) ($input['popularity'] ?? 0),
+            'popularity' => $pop,
             'poster_path' => trim((string) ($input['poster_path'] ?? '')),
             'backdrop_path' => trim((string) ($input['backdrop_path'] ?? '')),
             'overview' => trim((string) $input['overview']),
@@ -414,9 +522,13 @@ class AdminController extends BaseApiController
      */
     private function prepareShowtime(array $input): array|JsonResponse
     {
+        if (isset($input['start_time'])) {
+            $input['start_time'] = substr(trim((string) $input['start_time']), 0, 5);
+        }
+
         $errors = $this->validateFields($input, [
-            'movie_id' => ['required', 'integer'],
-            'studio_id' => ['required', 'integer'],
+            'movie_id' => ['required', 'integer', 'gt:0'],
+            'studio_id' => ['required', 'integer', 'gt:0'],
             'show_date' => ['required', 'date_format:Y-m-d'],
             'start_time' => ['required', 'regex:/^([01][0-9]|2[0-3]):[0-5][0-9]$/'],
             'ticket_price' => ['required', 'numeric', 'gt:0'],
@@ -451,17 +563,21 @@ class AdminController extends BaseApiController
             'studio_id' => (int) $studio->studio_id,
             'show_date' => $input['show_date'],
             'start_time' => $input['start_time'].':00',
-            'ticket_price' => (float) $input['ticket_price'],
+            'ticket_price' => round((float) $input['ticket_price'], 2),
         ]];
     }
 
-    private function findOverlap(array $studio, string $date, string $time, array $movie, ?int $ignoreShowtimeId = null): ?array
+    /**
+     * Checks `[date - 1, date + 1]` so late-night screenings crossing midnight are caught.
+     */
+    public function findOverlap(int $studioId, string $date, string $time, int $durationMinutes, ?int $ignoreShowtimeId = null): ?array
     {
-        $sql = 'SELECT sh.showtime_id, sh.start_time, m.title, m.duration_minutes
+        $sql = 'SELECT sh.showtime_id, sh.show_date, sh.start_time, m.title, m.duration_minutes
                 FROM public.showtimes sh
                 JOIN public.movies m ON m.id = sh.movie_id
-                WHERE sh.studio_id = ? AND sh.show_date = ?';
-        $params = [(int) $studio['studio_id'], $date];
+                WHERE sh.studio_id = ?
+                  AND sh.show_date BETWEEN (?::date - 1) AND (?::date + 1)';
+        $params = [$studioId, $date, $date];
 
         if ($ignoreShowtimeId !== null) {
             $sql .= ' AND sh.showtime_id <> ?';
@@ -470,15 +586,17 @@ class AdminController extends BaseApiController
 
         $rows = DB::select($sql, $params);
         $start = self::startsAt($date, $time);
-        $end = $start->modify('+'.((int) $movie['duration_minutes'] + self::CLEANUP_MINUTES).' minutes');
+        $end = $start->modify('+'.($durationMinutes + self::CLEANUP_MINUTES).' minutes');
 
         foreach ($rows as $row) {
-            $otherStart = self::startsAt($date, (string) $row->start_time);
+            $otherDate = (string) $row->show_date;
+            $otherStart = self::startsAt($otherDate, (string) $row->start_time);
             $otherEnd = $otherStart->modify('+'.((int) $row->duration_minutes + self::CLEANUP_MINUTES).' minutes');
 
             if ($start < $otherEnd && $otherStart < $end) {
                 return [
-                    'movie_title' => $row->title,
+                    'movie_title' => (string) $row->title,
+                    'show_date' => $otherDate,
                     'start_time' => substr((string) $row->start_time, 0, 5),
                     'end_time' => $otherEnd->format('H:i'),
                 ];
@@ -492,8 +610,9 @@ class AdminController extends BaseApiController
     {
         return $this->fail(
             sprintf(
-                'Jadwal bentrok dengan "%s" (%s-%s). Beri jeda minimal %d menit antar film.',
+                'Jadwal bentrok dengan "%s" (%s %s-%s). Beri jeda minimal %d menit antar film.',
                 $conflict['movie_title'],
+                $conflict['show_date'] ?? '',
                 $conflict['start_time'],
                 $conflict['end_time'],
                 self::CLEANUP_MINUTES

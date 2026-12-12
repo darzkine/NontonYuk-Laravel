@@ -10,10 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Shared JSON response envelope and PostgreSQL value normalisation.
+ * Shared JSON response envelope, safe JSON payload reader, and PostgreSQL normalisation.
  */
 abstract class BaseApiController extends Controller
 {
+    protected bool $malformedJson = false;
+
     protected function ok(mixed $data = null, string $message = 'Berhasil', int $code = 200): JsonResponse
     {
         return response()->json([
@@ -30,7 +32,7 @@ abstract class BaseApiController extends Controller
 
     /**
      * @param array<string, string> $errors
-     * @param array<string, mixed> $extra
+     * @param array<string, mixed>  $extra
      */
     protected function fail(string $message, array $errors = [], int $code = 422, array $extra = []): JsonResponse
     {
@@ -57,8 +59,6 @@ abstract class BaseApiController extends Controller
     }
 
     /**
-     * "Action, Drama, Sci-Fi" -> ['Action', 'Drama', 'Sci-Fi']
-     *
      * @return list<string>
      */
     protected static function toList(?string $value): array
@@ -76,20 +76,20 @@ abstract class BaseApiController extends Controller
 
         return [
             'movie_id' => self::toInt($row['movie_id']),
-            'title' => $row['title'],
-            'original_title' => $row['original_title'],
-            'release_date' => $row['release_date'],
-            'original_language' => $row['original_language'],
+            'title' => (string) $row['title'],
+            'original_title' => (string) $row['original_title'],
+            'release_date' => (string) $row['release_date'],
+            'original_language' => (string) $row['original_language'],
             'duration_minutes' => self::toInt($row['duration_minutes']),
-            'age_rating' => $row['age_rating'],
+            'age_rating' => (string) $row['age_rating'],
             'vote_average' => self::toFloat($row['vote_average']),
             'vote_count' => self::toInt($row['vote_count']),
             'popularity' => self::toFloat($row['popularity']),
             'genre_ids' => array_map('intval', self::toList($row['genre_ids'] ?? null)),
             'genre_names' => self::toList($row['genre_names'] ?? null),
-            'poster_path' => $row['poster_path'],
-            'backdrop_path' => $row['backdrop_path'],
-            'overview' => $row['overview'],
+            'poster_path' => (string) $row['poster_path'],
+            'backdrop_path' => (string) $row['backdrop_path'],
+            'overview' => (string) $row['overview'],
         ];
     }
 
@@ -100,17 +100,17 @@ abstract class BaseApiController extends Controller
         return [
             'showtime_id' => self::toInt($row['showtime_id']),
             'movie_id' => self::toInt($row['movie_id']),
-            'movie_title' => $row['movie_title'],
-            'age_rating' => $row['age_rating'],
+            'movie_title' => (string) $row['movie_title'],
+            'age_rating' => (string) $row['age_rating'],
             'duration_minutes' => self::toInt($row['duration_minutes']),
-            'poster_path' => $row['poster_path'],
-            'show_date' => $row['show_date'],
+            'poster_path' => (string) $row['poster_path'],
+            'show_date' => (string) $row['show_date'],
             'start_time' => substr((string) $row['start_time'], 0, 5),
             'studio_id' => self::toInt($row['studio_id']),
-            'cinema_name' => $row['cinema_name'],
-            'kecamatan' => $row['kecamatan'],
-            'studio_name' => $row['studio_name'],
-            'studio_type' => $row['studio_type'],
+            'cinema_name' => (string) $row['cinema_name'],
+            'kecamatan' => (string) $row['kecamatan'],
+            'studio_name' => (string) $row['studio_name'],
+            'studio_type' => (string) $row['studio_type'],
             'ticket_price' => self::toFloat($row['ticket_price']),
             'total_capacity' => self::toInt($row['total_capacity']),
             'seats_booked' => self::toInt($row['seats_booked']),
@@ -119,19 +119,29 @@ abstract class BaseApiController extends Controller
     }
 
     /**
-     * Reads JSON body (or regular form input as fallback).
+     * Reads JSON body safely without silently swallowing invalid JSON syntax.
      *
      * @return array<string, mixed>
      */
     protected function payload(Request $request): array
     {
-        $json = $request->json()->all();
+        $this->malformedJson = false;
+        $rawBody = (string) $request->getContent();
+        $contentType = strtolower((string) $request->header('Content-Type', ''));
 
-        if ($request->isJson() && is_array($json) && $json !== []) {
-            return $json;
+        if ($rawBody !== '' && (str_contains($contentType, 'application/json') || str_starts_with(ltrim($rawBody), '{') || str_starts_with(ltrim($rawBody), '['))) {
+            try {
+                $decoded = json_decode($rawBody, true, 64, JSON_THROW_ON_ERROR);
+
+                return is_array($decoded) ? $decoded : [];
+            } catch (\JsonException) {
+                $this->malformedJson = true;
+
+                return [];
+            }
         }
 
-        return $request->all();
+        return $request->post();
     }
 
     protected static function jakartaNow(): DateTimeImmutable
@@ -148,10 +158,8 @@ abstract class BaseApiController extends Controller
     }
 
     /**
-     * Validates input and returns field => first error message map, or empty array.
-     *
-     * @param array<string, mixed> $input
-     * @param array<string, mixed> $rules
+     * @param array<string, mixed>  $input
+     * @param array<string, mixed>  $rules
      * @param array<string, string> $attributes
      * @param array<string, string> $customMessages
      * @return array<string, string>
