@@ -1,0 +1,41 @@
+# Blueprint Render: web service Docker (gratis) + PostgreSQL (gratis).
+# Catatan tier gratis: web service tidur setelah 15 menit tanpa trafik
+# (kunjungan pertama berikutnya menunggu sekitar 1 menit), dan database
+# gratis kedaluwarsa 30 hari setelah dibuat.
+services:
+  - type: web
+    name: nontonyuk-laravel
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: NontonYuk
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: nontonyuk-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+
+databases:
+  - name: nontonyuk-db
+    plan: free
+    region: singapore
+    databaseName: nontonyuk
+    user: nontonyuk
