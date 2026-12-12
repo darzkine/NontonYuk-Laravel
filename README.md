@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="docs/readme/hero-banner.svg" alt="NontonYuk — Sistem Pemesanan Tiket Bioskop Medan (Laravel 12 + Supabase PostgreSQL)" width="100%"/>
+<img src="docs/readme/hero-banner.svg" alt="NontonYuk (Laravel 12) — Sistem Pemesanan Tiket Bioskop Medan" width="100%"/>
 
-<br/>
+# NontonYuk (Laravel 12)
 
-[![Laravel 12](https://img.shields.io/badge/Laravel-12.x-134E2A?style=flat-square&labelColor=1A1D1F)](https://laravel.com)
-[![PHP 8.2–8.6](https://img.shields.io/badge/PHP-8.2%20--%208.6-9EE82A?style=flat-square&labelColor=134E2A)](https://www.php.net)
-[![PostgreSQL 3NF](https://img.shields.io/badge/Supabase-PostgreSQL%203NF-0F6B54?style=flat-square&labelColor=1A1D1F)](sekemadatabse.md)
+[![Laravel 12](https://img.shields.io/badge/Framework-Laravel%2012.x-9EE82A?style=flat-square&logo=laravel&logoColor=FF2D20&labelColor=134E2A)](https://laravel.com)
+[![PHP 8.2–8.6](https://img.shields.io/badge/PHP-8.2%20--%208.6-E3F9B5?style=flat-square&logo=php&logoColor=9EE82A&labelColor=1A1D1F)](https://www.php.net)
+[![PostgreSQL 3NF](https://img.shields.io/badge/Supabase-PostgreSQL%203NF-0F6B54?style=flat-square&logo=postgresql&logoColor=9EE82A&labelColor=1A1D1F)](sekemadatabse.md)
 [![Katalog Film](https://img.shields.io/badge/Katalog-204%20Film%20%C2%B7%20408%20Gambar-E3F9B5?style=flat-square&labelColor=134E2A)](#mekanisme-gambar--aset-statis)
 [![REST API](https://img.shields.io/badge/Dokumentasi-REST%20API-9EE82A?style=flat-square&labelColor=1A1D1F)](ReadmeAPI.md)
 
-**Aplikasi web pemesanan tiket bioskop Kota Medan berbasis arsitektur Client-Server.**  
-Berbagi satu basis data **Supabase PostgreSQL (3NF)** yang sama dengan edisi CodeIgniter 4, dengan kontrak JSON API, antarmuka pengguna, dan perlindungan konkurensi kursi yang identik.
+**Aplikasi web pemesanan tiket bioskop Kota Medan berbasis framework Laravel 12 & arsitektur Client-Server.**  
+Berbagi satu basis data **Supabase PostgreSQL (3NF)** yang sama dengan edisi CodeIgniter 4 (`NontonYuk`), dengan kontrak JSON API, antarmuka pengguna, dan perlindungan konkurensi kursi yang identik.
 
-[Instalasi Cepat](#instalasi--konfigurasi) · [Arsitektur & Anti Double-Booking](#arsitektur--transaksi-anti-double-booking) · [Skema Database 3NF](sekemadatabse.md) · [Referensi REST API](ReadmeAPI.md) · [Skrip SQL](database/sql/)
+[Implementasi Laravel 12](#implementasi-framework-laravel-12) · [Instalasi Cepat](#instalasi--konfigurasi) · [Anti Double-Booking](#arsitektur--transaksi-anti-double-booking) · [Skema Database 3NF](sekemadatabse.md) · [Referensi REST API](ReadmeAPI.md)
 
 </div>
 
@@ -47,6 +47,26 @@ Karena edisi Laravel ini dan edisi CodeIgniter 4 menunjuk ke cluster Supabase Po
 </table>
 
 <sub>Contoh 4 dari <b>204 poster resmi (600×900)</b> dan <b>204 backdrop (1280×720)</b> yang tersimpan lokal di dalam repositori ini.</sub>
+
+---
+
+## Implementasi Framework Laravel 12
+
+<div align="center">
+  <img src="docs/readme/laravel-stack.svg" alt="Komponen Framework Laravel 12 pada NontonYuk" width="100%"/>
+</div>
+
+Proyek ini dibangun di atas **`laravel/framework ^12.0`** dengan struktur modern yang ramping tanpa *boilerplate* berlebih. Seluruh fitur inti Laravel dimanfaatkan secara langsung untuk menjaga paritas penuh terhadap versi CodeIgniter 4 sekaligus mempertahankan konvensi idiomatik Laravel:
+
+| Komponen Laravel 12 | Lokasi File | Peran Teknis di NontonYuk-Laravel |
+| :--- | :--- | :--- |
+| **Streamlined Bootstrap** | `bootstrap/app.php` | Mengonfigurasi routing (`web`, `api`, `console`, healthcheck `/up`), pendaftaran middleware global/alias, serta *exception renderer* khusus agar route `/api/*` yang tidak ditemukan selalu membalas amplop JSON `404` (bukan halaman HTML). |
+| **Blade Templating Engine** | `resources/views/` | Merender kerangka halaman menggunakan pewarisan layout (`@extends('layouts.main')`, `@include('layouts.navbar')`, `@yield('content')`) untuk 4 halaman utama: Beranda, Pemilihan Kursi, Tiket Saya, dan Admin Dashboard. |
+| **Database Facade (`DB`)** | `app/Http/Controllers/Api/` | Mengeksekusi transaksi PostgreSQL (`DB::beginTransaction()`, `DB::commit()`, `DB::rollBack()`), penguncian baris `SELECT ... FOR UPDATE`, serta pembacaan SQL View 3NF berparameter (`?`) ke Supabase Transaction Pooler (`sslmode=require`). |
+| **HTTP Middleware Pipeline** | `app/Http/Middleware/` | `CorsMiddleware` menyuntikkan security headers & allowlist Origin di setiap respons; `ApiAuthMiddleware` (`apiauth` & `apiauth:admin`) memvalidasi hash SHA-256 token `Bearer` dan membatasi hak akses administrator (`401` / `403`). |
+| **Validator & RateLimiter** | `BaseApiController.php` & `AuthController.php` | `Illuminate\Support\Facades\Validator` menghasilkan pesan validasi terstruktur dalam Bahasa Indonesia (`422`), sementara `RateLimiter` membatasi percobaan login/registrasi berulang per kombinasi IP dan email (`429`). |
+| **Artisan Console & Schedule** | `app/Console/Commands/RefreshSchedule.php` | Menyediakan perintah CLI `php artisan nontonyuk:schedule` (terdaftar di `routes/console.php`) yang memelihara ketersediaan jadwal tayang harian secara otomatis menggunakan algoritma anti-bentrok yang sama dengan panel Admin. |
+| **HTTP Testing & PHPUnit 11** | `tests/Feature/ExampleTest.php` | Memakai `Illuminate\Foundation\Testing\TestCase` untuk menguji halaman Blade, header keamanan, respons JSON `404`/`400`/`401`, serta validator keamanan path media tanpa memerlukan server web terpisah. |
 
 ---
 

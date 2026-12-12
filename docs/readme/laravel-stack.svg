@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 196" width="960" height="196" role="img" aria-label="Powered by Laravel 12 — Komponen Framework NontonYuk">
+  <defs>
+    <linearGradient id="lrvCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#134E2A"/>
+      <stop offset="100%" stop-color="#0F6B54"/>
+    </linearGradient>
+    <style>
+      .f { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .cube-float { animation: floatCube 3.8s ease-in-out infinite; transform-origin: 84px 98px; }
+      .ring-pulse { animation: pulseRing 3.8s ease-in-out infinite; transform-origin: 84px 98px; }
+      @keyframes floatCube {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes pulseRing {
+        0%, 100% { opacity: 0.25; transform: scale(0.96); }
+        50% { opacity: 0.55; transform: scale(1.04); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cube-float, .ring-pulse { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer Container -->
+  <rect x="2" y="2" width="956" height="192" rx="24" fill="#F6F7F5" stroke="#DCE0D7" stroke-width="1.5"/>
+
+  <!-- Left Brand Block: Laravel 12 Identity -->
+  <g transform="translate(18, 18)">
+    <rect x="0" y="0" width="248" height="160" rx="18" fill="url(#lrvCard)"/>
+    <circle cx="66" cy="80" r="42" fill="#9EE82A" opacity="0.2" class="ring-pulse"/>
+
+    <!-- Official Laravel Isometric Double-Cube Mark -->
+    <g class="cube-float" transform="translate(36, 48)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Main Cube -->
+      <polygon points="24,4 44,15.5 44,38.5 24,50 4,38.5 4,15.5" fill="#FF2D20" fill-opacity="0.18" stroke="#FF4438" stroke-width="2.4"/>
+      <polyline points="4,15.5 24,27 44,15.5" stroke="#FF4438" stroke-width="2.4"/>
+      <line x1="24" y1="27" x2="24" y2="50" stroke="#FF4438" stroke-width="2.4"/>
+      <!-- Secondary Offset Cube Accent in NontonYuk Lime -->
+      <polygon points="44,15.5 58,23.5 58,39.5 44,47.5" fill="#9EE82A" fill-opacity="0.18" stroke="#9EE82A" stroke-width="2"/>
+      <line x1="44" y1="31.5" x2="58" y2="23.5" stroke="#9EE82A" stroke-width="2"/>
+    </g>
+
+    <text x="112" y="64" class="f" font-size="10.5" font-weight="800" letter-spacing="1.1" fill="#E3F9B5">POWERED BY</text>
+    <text x="112" y="92" class="f" font-size="25" font-weight="800" letter-spacing="-0.6" fill="#FFFFFF">Laravel <tspan fill="#9EE82A">12</tspan></text>
+    <text x="112" y="113" class="f" font-size="11" font-weight="600" fill="#CDE5D5">PHP 8.2 — 8.6 Ready</text>
+
+    <rect x="20" y="128" width="208" height="20" rx="10" fill="#0C381E"/>
+    <text x="124" y="142" text-anchor="middle" class="f" font-size="9.5" font-weight="700" fill="#9EE82A">laravel/framework ^12.0 · PHPUnit 11</text>
+  </g>
+
+  <!-- Right 6 Subsystem Cards (2x3 Grid) -->
+  <!-- Card 1 -->
+  <g transform="translate(282, 18)">
+    <rect x="0" y="0" width="212" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="88" height="18" rx="9" fill="#E3F9B5"/>
+    <text x="58" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#134E2A">BOOTSTRAP 12</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">Streamlined App Config</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">bootstrap/app.php + JSON 404 API</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(504, 18)">
+    <rect x="0" y="0" width="212" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="76" height="18" rx="9" fill="#E3F9B5"/>
+    <text x="52" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#134E2A">BLADE UI</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">Modular Blade Views</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">Layouts, partials, &amp; e-ticket print</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(726, 18)">
+    <rect x="0" y="0" width="216" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="96" height="18" rx="9" fill="#134E2A"/>
+    <text x="62" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#9EE82A">DB FACADE · PG</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">PostgreSQL Transactions</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">DB::beginTransaction &amp; FOR UPDATE</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(282, 104)">
+    <rect x="0" y="0" width="212" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="92" height="18" rx="9" fill="#E3F9B5"/>
+    <text x="60" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#134E2A">MIDDLEWARE</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">Bearer SHA-256 &amp; CORS</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">apiauth, apiauth:admin &amp; headers</text>
+  </g>
+
+  <!-- Card 5 -->
+  <g transform="translate(504, 104)">
+    <rect x="0" y="0" width="212" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="102" height="18" rx="9" fill="#E3F9B5"/>
+    <text x="65" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#134E2A">SECURITY GUARDS</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">Validator &amp; RateLimiter</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">Pesan validasi ID &amp; throttle login</text>
+  </g>
+
+  <!-- Card 6 -->
+  <g transform="translate(726, 104)">
+    <rect x="0" y="0" width="216" height="74" rx="15" fill="#FFFFFF" stroke="#DCE0D7" stroke-width="1.2"/>
+    <rect x="14" y="12" width="96" height="18" rx="9" fill="#0F6B54"/>
+    <text x="62" y="24.5" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#FFFFFF">ARTISAN CLI</text>
+    <text x="14" y="46" class="f" font-size="12.5" font-weight="800" fill="#1A1D1F">nontonyuk:schedule</text>
+    <text x="14" y="62" class="f" font-size="10.5" font-weight="500" fill="#4B5563">Sinkronisasi jadwal tayang harian</text>
+  </g>
+</svg>
