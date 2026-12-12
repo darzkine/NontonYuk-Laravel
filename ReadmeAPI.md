@@ -64,6 +64,7 @@ File ada di `public/posters/` dan `public/backdrops/`. Nilai juga boleh URL `htt
 | POST | `/login` | publik |
 | POST | `/logout` | 🔒 |
 | GET | `/me` | 🔒 |
+| GET | `/movies/recommendations` | publik |
 | GET | `/movies` | publik |
 | GET | `/showtimes` | publik |
 | GET | `/showtimes/{id}/seats` | publik |
@@ -103,9 +104,13 @@ File ada di `public/posters/` dan `public/backdrops/`. Nilai juga boleh URL `htt
 
 ## Katalog
 
+### GET `/movies/recommendations`
+
+Mengambil film rekomendasi secara acak (`ORDER BY RANDOM()`) setiap kali dipanggil, dengan header `Cache-Control: no-store` agar browser selalu memuat pilihan baru. Query opsional: `limit` (default `4`, maks `12`), `age_rating` (`SU|R13+|D17+|D21+`).
+
 ### GET `/movies`
 
-Query opsional: `search` (judul/judul asli), `age_rating` (`SU|R13+|D17+|D21+`), `movie_id`, `limit` (default 12, maks 300).
+Query opsional: `search` (judul/judul asli), `age_rating` (`SU|R13+|D17+|D21+`), `movie_id`, `limit` (default 12, maks 300), `random` (`1` untuk urutan acak).
 
 ```json
 { "status": true, "message": "Daftar film berhasil dimuat.",

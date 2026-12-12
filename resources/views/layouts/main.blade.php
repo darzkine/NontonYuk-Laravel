@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
@@ -6,7 +6,8 @@
     <title>{{ $pageTitle ?? 'NontonYuk' }}</title>
     <meta name="description" content="NontonYuk — pesan tiket bioskop di Medan tanpa antre. Pilih film, pilih kursi, langsung dapat e-ticket.">
     <meta name="theme-color" content="#134E2A">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23134E2A'/%3E%3Cpath d='M9 12.5A1.5 1.5 0 0 1 10.5 11h11a1.5 1.5 0 0 1 1.5 1.5v2a2 2 0 0 0 0 4v2A1.5 1.5 0 0 1 21.5 22h-11A1.5 1.5 0 0 1 9 20.5v-2a2 2 0 0 0 0-4v-2Z' fill='%239EE82A'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="{{ url('favicon.svg') }}?v=2">
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="{{ url('favicon.ico') }}?v=2">
     <link rel="preload" href="{{ url('assets/fonts/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     <script src="https://cdn.tailwindcss.com"></script>

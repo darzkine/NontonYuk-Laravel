@@ -1,4 +1,4 @@
-﻿@extends('layouts.main')
+@extends('layouts.main')
 
 @section('content')
 
@@ -213,58 +213,131 @@
         </div>
 
         <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <!-- Illustration card -->
-            <article class="fade-up relative overflow-hidden rounded-3xl bg-lime-soft p-6">
-                <div class="flex items-start justify-between">
+            <!-- Card 1: Pesan dalam 3 langkah -->
+            <article class="fade-up relative flex flex-col justify-between overflow-hidden rounded-3xl bg-lime-soft p-6">
+                <div class="flex items-center justify-between gap-2">
                     <span class="badge-forest">Paling sering dipakai</span>
-                    <svg viewBox="0 0 24 24" class="h-5 w-5 text-forest/60" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <path d="M5 8h14M5 12h9M5 16h6" stroke-linecap="round"/>
-                    </svg>
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-forest/10 text-forest">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8Z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
                 </div>
-                <div class="relative mt-8 h-40">
-                    <div class="absolute left-2 top-6 h-24 w-32 rotate-[-8deg] rounded-2xl bg-white shadow-card ring-1 ring-forest/5">
-                        <div class="flex h-full flex-col justify-between p-3">
-                            <div class="h-2 w-16 rounded-full bg-lime"></div>
+
+                <div class="relative my-6 h-32">
+                    <div class="absolute left-1 top-3 h-24 w-36 rotate-[-6deg] rounded-2xl bg-white p-3 shadow-card ring-1 ring-forest/10">
+                        <div class="flex h-full flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="h-2 w-14 rounded-full bg-lime"></span>
+                                <span class="rounded bg-lime-soft px-1.5 py-0.5 text-[9px] font-extrabold text-forest">B3·B4</span>
+                            </div>
                             <div class="h-2 w-20 rounded-full bg-gray-200"></div>
-                            <div class="barcode h-6 w-full opacity-60"></div>
+                            <div class="barcode h-5 w-full opacity-65"></div>
                         </div>
                     </div>
-                    <div class="absolute bottom-2 right-0 grid h-20 w-20 place-items-center rounded-2xl bg-forest text-lime shadow-card">
-                        <svg viewBox="0 0 24 24" class="h-9 w-9" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                            <path d="M6 9h12l-1.2 9.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 9Z"/>
-                            <path d="M9 9a3 3 0 0 1 6 0" stroke-linecap="round"/>
-                            <path d="M10.5 13v1.5M13.5 13v1.5" stroke-linecap="round"/>
+                    <div class="absolute bottom-1 right-1 grid h-16 w-16 place-items-center rounded-2xl bg-forest text-lime shadow-card">
+                        <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="M4 9.5A1.5 1.5 0 0 1 5.5 8h13A1.5 1.5 0 0 1 20 9.5v1.3a2.2 2.2 0 0 0 0 4.4v1.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-1.3a2.2 2.2 0 0 0 0-4.4V9.5Z"/>
+                            <path d="m9.5 12.5 1.8 1.8 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
-                    <span class="absolute right-2 top-0 h-3 w-3 rounded-full bg-lime"></span>
-                    <span class="absolute right-10 top-8 h-2 w-2 rounded-full bg-lime"></span>
+                    <span class="absolute right-3 top-1 h-2.5 w-2.5 rounded-full bg-lime"></span>
                 </div>
-                <h3 class="mt-6 text-lg font-extrabold tracking-tight text-forest">Pesan dalam 3 langkah</h3>
-                <p class="mt-2 text-sm leading-relaxed text-forest/70">Pilih film, pilih kursi, terima e-ticket. Tanpa daftar panjang, tanpa antre loket.</p>
+
+                <div>
+                    <h3 class="text-lg font-extrabold tracking-tight text-forest">Pesan dalam 3 langkah</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-forest/75">Pilih film, pilih kursi, terima e-ticket. Tanpa daftar panjang, tanpa antre loket.</p>
+                </div>
             </article>
 
-            <article class="fade-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-lime-300 via-lime-400 to-green-500 p-6 text-forest">
-                <svg viewBox="0 0 24 24" class="pointer-events-none absolute -bottom-6 -right-4 h-40 w-40 text-forest/10" fill="currentColor" aria-hidden="true">
-                    <path d="M3 6h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6V6Z"/>
-                </svg>
-                <h3 class="relative text-lg font-extrabold leading-snug tracking-tight">Denah Kursi Real-Time</h3>
-                <p class="relative mt-3 text-sm leading-relaxed text-forest/75">Kursi yang sudah dipesan langsung dikunci. Tidak ada kejutan di loket.</p>
+            <!-- Card 2: Denah Kursi Real-Time -->
+            <article class="fade-up relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-lime-300 via-lime-400 to-green-500 p-6 text-forest">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center rounded-full bg-forest/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-forest">Anti Double-Book</span>
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-forest text-lime shadow-sm">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" stroke-linecap="round"/>
+                            <rect x="4.5" y="10" width="15" height="5.5" rx="1.8"/>
+                            <path d="M6.5 15.5V19M17.5 15.5V19" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </div>
+
+                <div class="my-6 flex h-32 flex-col justify-center rounded-2xl bg-white/85 p-3.5 shadow-card ring-1 ring-forest/10 backdrop-blur-sm">
+                    <div class="mx-auto h-1.5 w-24 rounded-full bg-forest/25"></div>
+                    <p class="mt-1 text-center text-[9px] font-extrabold uppercase tracking-[0.2em] text-forest/55">Layar Studio</p>
+                    <div class="mt-3 grid grid-cols-4 gap-2">
+                        <span class="grid h-9 place-items-center rounded-lg bg-gray-200 text-[11px] font-bold text-gray-400">A1</span>
+                        <span class="grid h-9 place-items-center rounded-lg bg-forest text-[11px] font-extrabold text-lime shadow-sm">A2</span>
+                        <span class="grid h-9 place-items-center rounded-lg bg-forest text-[11px] font-extrabold text-lime shadow-sm">A3</span>
+                        <span class="grid h-9 place-items-center rounded-lg border border-forest/20 bg-white text-[11px] font-bold text-forest">A4</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-extrabold leading-snug tracking-tight text-forest">Denah Kursi Real-Time</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-forest/80">Kursi yang sudah dipesan langsung dikunci. Tidak ada kejutan di loket.</p>
+                </div>
             </article>
 
-            <article class="fade-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-lime-400 via-green-500 to-green-600 p-6 text-white">
-                <svg viewBox="0 0 24 24" class="pointer-events-none absolute -bottom-8 -right-6 h-40 w-40 text-white/10" fill="currentColor" aria-hidden="true">
-                    <path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6V5Z"/>
-                </svg>
-                <h3 class="relative text-lg font-extrabold leading-snug tracking-tight">E-Ticket Instan</h3>
-                <p class="relative mt-3 text-sm leading-relaxed text-white/80">Kode booking dan barcode muncul begitu pembayaran dikonfirmasi.</p>
+            <!-- Card 3: E-Ticket Instan -->
+            <article class="fade-up relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-lime-400 via-green-500 to-green-600 p-6 text-white">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Tanpa Cetak</span>
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/20 text-white ring-1 ring-white/30">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/>
+                            <path d="M14 14h3v3m3-3v6h-6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+
+                <div class="my-6 flex h-32 flex-col justify-between rounded-2xl bg-forest/85 p-3.5 text-white shadow-card ring-1 ring-white/15">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[11px] font-bold tracking-wider text-lime">TIX-MEDAN-01</span>
+                        <span class="rounded-full bg-lime px-2 py-0.5 text-[9px] font-extrabold text-forest">PAID</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-white/75">CP-Premiere 1 · Kursi B3, B4</p>
+                    <div class="barcode-light h-6 w-full rounded opacity-85"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-extrabold leading-snug tracking-tight">E-Ticket Instan</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-white/85">Kode booking dan barcode muncul begitu pembayaran dikonfirmasi.</p>
+                </div>
             </article>
 
-            <article class="fade-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-green-500 via-green-600 to-forest p-6 text-white">
-                <svg viewBox="0 0 24 24" class="pointer-events-none absolute -bottom-8 -right-6 h-40 w-40 text-white/10" fill="currentColor" aria-hidden="true">
-                    <path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7L12 3Z"/>
-                </svg>
-                <h3 class="relative text-lg font-extrabold leading-snug tracking-tight">Jadwal Lengkap Se-Medan</h3>
-                <p class="relative mt-3 text-sm leading-relaxed text-white/80">XXI, CGV, Cinépolis, sampai Premiere — semuanya dalam satu halaman.</p>
+            <!-- Card 4: Jadwal Lengkap Se-Medan -->
+            <article class="fade-up relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-green-500 via-green-600 to-forest p-6 text-white">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center rounded-full bg-lime/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-lime">4 Studio Aktif</span>
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-lime text-forest shadow-sm">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8.5"/>
+                            <path d="M12 7.5v4.8l3.2 1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+
+                <div class="my-6 flex h-32 flex-col justify-center gap-2 rounded-2xl bg-black/20 p-3.5 ring-1 ring-white/15 backdrop-blur-sm">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-white/90">Cinema XXI</span>
+                        <span class="rounded-full bg-lime px-2.5 py-0.5 text-[10px] font-extrabold text-forest">14:30 WIB</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-white/90">CGV Focal Point</span>
+                        <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-lime">19:00 WIB</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-white/90">Cinépolis Sun</span>
+                        <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-lime">21:15 WIB</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-extrabold leading-snug tracking-tight">Jadwal Lengkap Se-Medan</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-white/85">XXI, CGV, Cinépolis, sampai Premiere — semuanya dalam satu halaman.</p>
+                </div>
             </article>
         </div>
     </div>

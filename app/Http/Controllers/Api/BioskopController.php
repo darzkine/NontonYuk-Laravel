@@ -13,11 +13,24 @@ class BioskopController extends BaseApiController
 {
     public function movies(Request $request): JsonResponse
     {
+        $random = self::toBool($request->query('random', false))
+            || strtolower(trim((string) $request->query('sort', ''))) === 'random';
+
+        return $this->queryMovies($request, $random, 12, 300);
+    }
+
+    public function recommendations(Request $request): JsonResponse
+    {
+        return $this->queryMovies($request, true, 4, 12);
+    }
+
+    private function queryMovies(Request $request, bool $random, int $defaultLimit, int $maxLimit): JsonResponse
+    {
         $search = trim((string) $request->query('search', ''));
         $age = trim((string) $request->query('age_rating', ''));
         $movieId = (int) $request->query('movie_id', 0);
-        $limit = (int) $request->query('limit', 12);
-        $limit = $limit > 0 ? min($limit, 300) : 12;
+        $limit = (int) $request->query('limit', $defaultLimit);
+        $limit = $limit > 0 ? min($limit, $maxLimit) : $defaultLimit;
 
         $sql = 'SELECT * FROM public.v_movies_lengkap_3nf WHERE 1 = 1';
         $params = [];
@@ -38,15 +51,24 @@ class BioskopController extends BaseApiController
             $params[] = $age;
         }
 
-        $sql .= ' ORDER BY popularity DESC, title ASC LIMIT ?';
+        $sql .= $random
+            ? ' ORDER BY RANDOM() LIMIT ?'
+            : ' ORDER BY popularity DESC, title ASC LIMIT ?';
         $params[] = $limit;
 
         $rows = DB::select($sql, $params);
 
-        return $this->ok([
+        $response = $this->ok([
             'movies' => array_map(fn (object $row) => $this->presentMovie($row), $rows),
             'total' => count($rows),
-        ], 'Daftar film berhasil dimuat.');
+        ], $random ? 'Rekomendasi film acak berhasil dimuat.' : 'Daftar film berhasil dimuat.');
+
+        if ($random) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
+        return $response;
     }
 
     public function showtimes(Request $request): JsonResponse

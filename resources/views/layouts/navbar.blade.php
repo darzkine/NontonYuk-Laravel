@@ -1,4 +1,4 @@
-﻿@php $active = $activePage ?? ''; @endphp
+@php $active = $activePage ?? ''; @endphp
 <header class="sticky top-0 z-40 pt-4 no-print">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <nav class="flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/85 px-3 py-2.5 shadow-[0_18px_40px_-26px_rgba(19,78,42,0.45)] backdrop-blur-xl sm:px-5" aria-label="Navigasi utama">
@@ -24,12 +24,11 @@
                     ];
                 @endphp
                 @foreach ($links as $link)
-                    <a href="{{ $link['href'] }}"
-                       class="relative rounded-full px-3.5 py-2 text-sm font-semibold text-charcoal/70 transition hover:text-forest">
+                    <a href="{{ $link['href'] }}" data-nav-link="{{ $link['key'] }}"
+                       @if ($active === $link['key']) aria-current="page" @endif
+                       class="relative rounded-full px-3.5 py-2 text-sm font-semibold transition hover:text-forest {{ $active === $link['key'] ? 'text-forest' : 'text-charcoal/70' }}">
                         {{ $link['label'] }}
-                        @if ($active === $link['key'])
-                            <span class="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-lime"></span>
-                        @endif
+                        <span data-nav-underline class="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-lime transition-opacity duration-200 {{ $active === $link['key'] ? 'opacity-100' : 'opacity-0' }}"></span>
                     </a>
                 @endforeach
             </div>

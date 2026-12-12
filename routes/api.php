@@ -13,6 +13,7 @@ Route::post('logout', [AuthController::class, 'logout'])->middleware('apiauth');
 Route::get('me', [AuthController::class, 'me'])->middleware('apiauth');
 
 // Public catalogue
+Route::get('movies/recommendations', [BioskopController::class, 'recommendations']);
 Route::get('movies', [BioskopController::class, 'movies']);
 Route::get('showtimes', [BioskopController::class, 'showtimes']);
 Route::get('showtimes/{showtimeId}/seats', [BioskopController::class, 'seats'])->whereNumber('showtimeId');

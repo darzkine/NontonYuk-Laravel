@@ -66,6 +66,7 @@
             response = await fetch(BASE + String(path).replace(/^\//, ''), {
                 method: config.method || 'GET',
                 headers: headers,
+                cache: config.cache || 'default',
                 body: (config.body === undefined || config.body === null) ? undefined : JSON.stringify(config.body)
             });
         } catch (error) {

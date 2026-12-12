@@ -136,13 +136,15 @@
 
     function loadHero() {
         Promise.all([
-            window.NyApi.get('api/movies?limit=4'),
+            window.NyApi.get('api/movies/recommendations?limit=4', { cache: 'no-store' }),
             fetchShowtimesShared(false)
         ]).then(function (results) {
             var movies = results[0].movies || [];
             var showtimes = results[1] || [];
             var upcoming = showtimes.filter(function (item) { return !item.is_started; });
-            var featured = upcoming.length > 0 ? upcoming[0] : showtimes[0];
+            var featured = upcoming.length > 0
+                ? upcoming[Math.floor(Math.random() * upcoming.length)]
+                : showtimes[0];
             var movie = featured
                 ? (movies.filter(function (item) { return item.movie_id === featured.movie_id; })[0] || { title: featured.movie_title })
                 : movies[0];
@@ -195,14 +197,19 @@
     }
 
     function loadMovies() {
+        var isRandomReco = !state.expanded && !state.search;
         var params = ['limit=' + state.limit];
 
         if (state.search) { params.push('search=' + encodeURIComponent(state.search)); }
         if (state.age) { params.push('age_rating=' + encodeURIComponent(state.age)); }
 
+        var endpoint = isRandomReco
+            ? 'api/movies/recommendations?' + params.join('&')
+            : 'api/movies?' + params.join('&');
+
         window.NyUI.skeletonGrid(grid, 4, 'mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4');
 
-        window.NyApi.get('api/movies?' + params.join('&'))
+        window.NyApi.get(endpoint, isRandomReco ? { cache: 'no-store' } : undefined)
             .then(function (data) {
                 state.movies = data.movies || [];
 
@@ -510,6 +517,38 @@
         }
     });
 
+    // Navbar underline follows the section in view (Sedang Tayang / Jadwal / Promo).
+    function setActiveNav(key) {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-nav-link]'), function (link) {
+            var on = link.dataset.navLink === key;
+            link.classList.toggle('text-forest', on);
+            link.classList.toggle('text-charcoal/70', !on);
+            if (on) { link.setAttribute('aria-current', 'page'); } else { link.removeAttribute('aria-current'); }
+            var bar = link.querySelector('[data-nav-underline]');
+            if (bar) {
+                bar.classList.toggle('opacity-100', on);
+                bar.classList.toggle('opacity-0', !on);
+            }
+        });
+    }
+
+    function initScrollSpy() {
+        var sections = [['now', 'now-showing'], ['jadwal', 'jadwal'], ['promo', 'promo']];
+
+        function update() {
+            var key = 'now';
+            var line = window.innerHeight * 0.35;
+            sections.forEach(function (pair) {
+                var el = document.getElementById(pair[1]);
+                if (el && el.getBoundingClientRect().top <= line) { key = pair[0]; }
+            });
+            setActiveNav(key);
+        }
+
+        window.addEventListener('scroll', window.NyUI.debounce(update, 60), { passive: true });
+        update();
+    }
+
     document.addEventListener('ny:auth', function () {
         loadHero();
     });
@@ -571,5 +610,13 @@
         loadMovies();
         loadStudios();
         loadSchedule(false);
+
+        initScrollSpy();
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted && !state.expanded && !state.search) {
+                loadMovies();
+            }
+        });
     });
 })();

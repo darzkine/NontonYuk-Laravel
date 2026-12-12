@@ -240,7 +240,8 @@ Seluruh endpoint mengembalikan amplop JSON seragam `{ "status": bool, "message":
 | **Auth** | `POST /api/register` | Publik | Registrasi pelanggan baru (email *case-insensitive*, rate-limited) & terbitkan token. |
 | **Auth** | `POST /api/login` | Publik | Autentikasi email/password (proteksi *timing-attack* + batas percobaan IP & email). |
 | **Auth** | `POST /api/logout` · `GET /api/me` | Bearer | Cabut hash token aktif di database / ambil profil pengguna saat ini. |
-| **Katalog** | `GET /api/movies` | Publik | Pencarian & filter katalog hingga 204 film dari `v_movies_lengkap_3nf`. |
+| **Katalog** | `GET /api/movies/recommendations` | Publik | 4 film rekomendasi acak (`ORDER BY RANDOM()`, `Cache-Control: no-store`) setiap halaman dibuka. |
+| **Katalog** | `GET /api/movies` | Publik | Pencarian & filter katalog hingga 204 film dari `v_movies_lengkap_3nf` (mendukung `?random=1`). |
 | **Katalog** | `GET /api/showtimes` | Publik | Daftar jadwal Medan per film/tanggal/kecamatan/tipe studio + status `is_started`. |
 | **Katalog** | `GET /api/showtimes/{id}/seats` | Publik | Detail jadwal beserta status seluruh kursi studio (`is_booked`). |
 | **Katalog** | `GET /api/studios` | Publik | Daftar studio, ringkasan tipe studio, daftar bioskop, dan kecamatan di Medan. |
@@ -295,7 +296,7 @@ NontonYuk-Laravel/
 │   └── my_tickets.blade.php             # Halaman e-ticket & cetak tiket
 ├── routes/
 │   ├── web.php                          # 4 route tampilan web
-│   ├── api.php                          # 18 route REST API (/api/*)
+│   ├── api.php                          # 19 route REST API (/api/*)
 │   └── console.php                      # Registrasi penjadwalan command Artisan
 ├── tests/Feature/ExampleTest.php        # Pengujian halaman web, security headers, envelope API, & validator media
 ├── ReadmeAPI.md                         # Dokumentasi lengkap kontrak REST API
