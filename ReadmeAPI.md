@@ -1,6 +1,6 @@
 # NontonYuk API
 
-Base URL: `http://localhost:8000/api`
+Base URL: `(https://nontonyuk-laravel.onrender.com/api)`
 
 ## Format Respons
 
