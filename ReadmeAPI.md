@@ -125,7 +125,7 @@ Query opsional: `search` (judul/judul asli), `age_rating` (`SU|R13+|D17+|D21+`),
 
 ### GET `/showtimes`
 
-Query opsional: `movie_id`, `date` (`YYYY-MM-DD`), `kecamatan`, `studio_type`. Tanpa `movie_id` dan `date`, hanya jadwal 7 hari terakhir ke depan (maks 500).
+Query opsional: `movie_id`, `date` (`YYYY-MM-DD`), `kecamatan`, `cinema` (awalan nama bioskop, mis. `Cinema XXI`, `CGV`, `Cinepolis`), `studio_type`. Tanpa `movie_id` dan `date`, hanya jadwal 7 hari terakhir ke depan (maks 500).
 
 Setiap item: `showtime_id`, `movie_id`, `movie_title`, `age_rating`, `duration_minutes`, `poster_path`, `show_date`, `start_time`, `studio_id`, `cinema_name`, `kecamatan`, `studio_name`, `studio_type`, `ticket_price`, `total_capacity`, `seats_booked`, `seats_available`, `is_started`, `starts_at` (ISO 8601, WIB).
 

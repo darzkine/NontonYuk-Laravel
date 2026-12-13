@@ -1,5 +1,5 @@
 @php $active = $activePage ?? ''; @endphp
-<header class="sticky top-0 z-40 pt-4 no-print">
+<header class="sticky top-0 z-40 pt-2.5 no-print">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <nav class="flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/85 px-3 py-2.5 shadow-[0_18px_40px_-26px_rgba(19,78,42,0.45)] backdrop-blur-xl sm:px-5" aria-label="Navigasi utama">
             <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2 pl-1">

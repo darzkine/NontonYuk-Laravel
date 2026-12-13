@@ -194,6 +194,16 @@
         }
 
         .poster-zoom img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+
+        /* Partner cinema logos (clickable filters) */
+        .partner-btn {
+            border-radius: 9999px; padding: .5rem 1.1rem; color: #1A1D1F;
+            opacity: .55; filter: grayscale(1); cursor: pointer;
+            transition: opacity .2s ease, filter .2s ease, background .2s ease, transform .2s ease;
+        }
+        .partner-btn:hover { opacity: 1; filter: none; color: var(--forest); transform: translateY(-2px); }
+        .partner-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(158, 232, 42, .55); }
+        .partner-btn[aria-pressed="true"] { opacity: 1; filter: none; color: var(--forest); background: var(--lime-soft); box-shadow: inset 0 0 0 1.5px var(--lime); }
         .poster-zoom:hover img { transform: scale(1.06); }
 
         .ticket-tear {

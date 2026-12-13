@@ -104,6 +104,14 @@ class BioskopController extends BaseApiController
             $params[] = $studioType;
         }
 
+        // Partner network filter, e.g. ?cinema=CGV matches "CGV Focal Point".
+        $cinema = trim((string) $request->query('cinema', ''));
+        if ($cinema !== '') {
+            $cinema = str_replace(['é', 'É'], ['e', 'E'], $cinema);
+            $sql .= ' AND cinema_name ILIKE ?';
+            $params[] = addcslashes($cinema, '%_\\').'%';
+        }
+
         $sql .= ' ORDER BY show_date ASC, start_time ASC, cinema_name ASC LIMIT 500';
 
         $rows = DB::select($sql, $params);

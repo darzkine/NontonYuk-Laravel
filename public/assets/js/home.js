@@ -14,6 +14,7 @@
         showtimes: [],
         studios: null,
         scheduleDate: null,
+        scheduleCinema: '',
         scheduleKecamatan: '',
         scheduleStudioType: '',
         showtimesPromise: null
@@ -27,9 +28,17 @@
         if (el) { el.textContent = value; }
     }
 
+    function showtimesEndpoint() {
+        var params = [];
+        if (state.scheduleCinema) { params.push('cinema=' + encodeURIComponent(state.scheduleCinema)); }
+        if (state.scheduleKecamatan) { params.push('kecamatan=' + encodeURIComponent(state.scheduleKecamatan)); }
+        if (state.scheduleStudioType) { params.push('studio_type=' + encodeURIComponent(state.scheduleStudioType)); }
+        return 'api/showtimes' + (params.length ? '?' + params.join('&') : '');
+    }
+
     function fetchShowtimesShared(forceRefresh) {
         if (!state.showtimesPromise || forceRefresh) {
-            state.showtimesPromise = window.NyApi.get('api/showtimes')
+            state.showtimesPromise = window.NyApi.get(showtimesEndpoint())
                 .then(function (data) {
                     state.showtimes = data.showtimes || [];
                     return state.showtimes;
@@ -241,9 +250,40 @@
             window.NyUI.escapeHtml(label) + '</button>';
     }
 
+    function syncScheduleFilterUI() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-partner]'), function (btn) {
+            var kind = btn.dataset.partner;
+            var val = btn.dataset.value;
+            var active = (kind === 'cinema' && state.scheduleCinema === val) ||
+                (kind === 'studio_type' && state.scheduleStudioType === val);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        var box = document.getElementById('schedule-active-filter');
+        if (!box) { return; }
+
+        var parts = [];
+        if (state.scheduleCinema) { parts.push('Bioskop: ' + state.scheduleCinema); }
+        if (state.scheduleStudioType) { parts.push('Studio: ' + state.scheduleStudioType); }
+        if (state.scheduleKecamatan) { parts.push('Kecamatan: ' + state.scheduleKecamatan); }
+
+        if (parts.length === 0) {
+            box.className = 'mt-4 hidden flex-wrap items-center gap-2';
+            box.innerHTML = '';
+            return;
+        }
+
+        box.className = 'mt-4 flex flex-wrap items-center gap-2';
+        box.innerHTML = parts.map(function (label) {
+            return '<span class="badge-lime">' + window.NyUI.escapeHtml(label) + '</span>';
+        }).join('') + '<button type="button" class="chip" data-reset-schedule>Tampilkan semua jadwal</button>';
+    }
+
     function renderSchedule() {
         var datesEl = document.getElementById('schedule-dates');
         var listEl = document.getElementById('schedule-list');
+
+        syncScheduleFilterUI();
 
         if (!datesEl || !listEl) { return; }
 
@@ -251,9 +291,13 @@
 
         if (!showtimes || showtimes.length === 0) {
             datesEl.innerHTML = '';
+            var hasFilter = Boolean(state.scheduleCinema || state.scheduleKecamatan || state.scheduleStudioType);
             listEl.innerHTML = window.NyUI.emptyState({
-                title: 'Belum ada jadwal',
-                description: 'Jadwal bioskop akan tampil di sini setelah admin menambahkan jam tayang.'
+                title: hasFilter ? 'Tidak ada jadwal untuk filter ini' : 'Belum ada jadwal',
+                description: hasFilter
+                    ? 'Coba pilih jaringan bioskop lain atau tampilkan semua jadwal.'
+                    : 'Jadwal bioskop akan tampil di sini setelah admin menambahkan jam tayang.',
+                actionHtml: hasFilter ? '<button type="button" class="btn-outline" data-reset-schedule>Reset filter</button>' : ''
             });
             return;
         }
@@ -275,6 +319,7 @@
             if (item.show_date !== state.scheduleDate) { return false; }
             if (state.scheduleKecamatan && item.kecamatan !== state.scheduleKecamatan) { return false; }
             if (state.scheduleStudioType && item.studio_type !== state.scheduleStudioType) { return false; }
+            if (state.scheduleCinema && item.cinema_name.toLowerCase().indexOf(state.scheduleCinema.toLowerCase()) !== 0) { return false; }
             return true;
         });
 
@@ -464,6 +509,27 @@
     }
 
     document.addEventListener('click', function (event) {
+        var partnerBtn = event.target.closest('[data-partner]');
+        if (partnerBtn) {
+            var kind = partnerBtn.dataset.partner;
+            var value = partnerBtn.dataset.value;
+            var alreadyActive = (kind === 'cinema' && state.scheduleCinema === value) ||
+                (kind === 'studio_type' && state.scheduleStudioType === value);
+
+            state.scheduleCinema = (!alreadyActive && kind === 'cinema') ? value : '';
+            state.scheduleStudioType = (!alreadyActive && kind === 'studio_type') ? value : '';
+            state.scheduleKecamatan = '';
+            state.scheduleDate = null;
+
+            scrollToSchedule();
+            loadSchedule(true);
+            window.NyUI.toast(
+                alreadyActive ? 'Menampilkan semua jadwal bioskop' : 'Jadwal mitra: ' + partnerBtn.textContent.trim(),
+                'info'
+            );
+            return;
+        }
+
         var dateBtn = event.target.closest('[data-schedule-date]');
         if (dateBtn) {
             state.scheduleDate = dateBtn.dataset.scheduleDate;
@@ -473,17 +539,22 @@
 
         var resetSchedule = event.target.closest('[data-reset-schedule]');
         if (resetSchedule) {
+            state.scheduleCinema = '';
             state.scheduleKecamatan = '';
             state.scheduleStudioType = '';
-            renderSchedule();
+            state.scheduleDate = null;
+            loadSchedule(true);
             return;
         }
 
         var studioFilter = event.target.closest('[data-studio-filter]');
         if (studioFilter) {
+            state.scheduleCinema = '';
+            state.scheduleKecamatan = '';
             state.scheduleStudioType = studioFilter.dataset.studioFilter;
+            state.scheduleDate = null;
             scrollToSchedule();
-            renderSchedule();
+            loadSchedule(true);
             return;
         }
 
@@ -597,11 +668,13 @@
                     return;
                 }
 
-                if (kind === 'kecamatan') { state.scheduleKecamatan = value; }
-                if (kind === 'studio_type') { state.scheduleStudioType = value; }
+                state.scheduleCinema = '';
+                state.scheduleKecamatan = kind === 'kecamatan' ? value : '';
+                state.scheduleStudioType = kind === 'studio_type' ? value : '';
+                state.scheduleDate = null;
 
                 scrollToSchedule();
-                renderSchedule();
+                loadSchedule(true);
                 window.NyUI.toast('Filter jadwal: ' + pill.textContent.trim(), 'info');
             });
         });

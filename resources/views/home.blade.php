@@ -7,8 +7,8 @@
     <div class="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-lime-soft/60 blur-3xl"></div>
     <div class="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-lime/10 blur-3xl"></div>
 
-    <div class="relative mx-auto max-w-7xl px-6 pb-10 pt-10 md:pt-16 lg:px-8">
-        <div class="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr]">
+    <div class="relative mx-auto max-w-7xl px-6 pb-6 pt-2 md:pt-3 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12">
             <!-- Copy -->
             <div class="fade-up">
                 <span class="inline-flex items-center gap-2 rounded-full border border-lime/60 bg-white/70 px-4 py-1.5 text-xs font-bold text-forest">
@@ -64,12 +64,12 @@
             </div>
 
             <!-- Visual -->
-            <div class="fade-up relative mx-auto aspect-square w-full max-w-[540px]">
+            <div class="fade-up relative mx-auto h-[390px] w-full max-w-[490px] sm:h-[430px]">
                 <div class="pointer-events-none absolute inset-0 grid place-items-center">
-                    <div class="h-[96%] w-[96%] rounded-full border border-lime-300/40"></div>
-                    <div class="absolute h-[78%] w-[78%] rounded-full border border-lime-300/50"></div>
-                    <div class="absolute h-[58%] w-[58%] rounded-full border border-lime-300/60"></div>
-                    <div class="absolute h-[74%] w-[74%] rounded-full bg-lime/5"></div>
+                    <div class="aspect-square h-[96%] rounded-full border border-lime-300/40"></div>
+                    <div class="absolute aspect-square h-[78%] rounded-full border border-lime-300/50"></div>
+                    <div class="absolute aspect-square h-[58%] rounded-full border border-lime-300/60"></div>
+                    <div class="absolute aspect-square h-[74%] rounded-full bg-lime/5"></div>
                 </div>
 
                 <!-- Occupancy card -->
@@ -145,13 +145,14 @@
 <section class="pb-6 pt-4">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
         <p class="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-charcoal/35">Jaringan Bioskop Mitra</p>
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6 opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0">
-            <span class="text-xl font-extrabold tracking-tight sm:text-2xl">Cinema XXI</span>
-            <span class="text-xl font-black italic tracking-tighter sm:text-2xl">CGV</span>
-            <span class="text-xl font-semibold tracking-wide sm:text-2xl">Cinépolis</span>
-            <span class="text-lg font-serif font-bold uppercase tracking-[0.2em] sm:text-xl">The Premiere</span>
-            <span class="text-xl font-black tracking-tighter sm:text-2xl">Macro XE</span>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-3" role="group" aria-label="Filter jadwal per bioskop mitra">
+            <button type="button" data-partner="cinema" data-value="Cinema XXI" aria-pressed="false" class="partner-btn text-xl font-extrabold tracking-tight sm:text-2xl">Cinema XXI</button>
+            <button type="button" data-partner="cinema" data-value="CGV" aria-pressed="false" class="partner-btn text-xl font-black italic tracking-tighter sm:text-2xl">CGV</button>
+            <button type="button" data-partner="cinema" data-value="Cinepolis" aria-pressed="false" class="partner-btn text-xl font-semibold tracking-wide sm:text-2xl">Cinépolis</button>
+            <button type="button" data-partner="studio_type" data-value="The Premiere" aria-pressed="false" class="partner-btn text-lg font-serif font-bold uppercase tracking-[0.2em] sm:text-xl">The Premiere</button>
+            <button type="button" data-partner="studio_type" data-value="Macro XE" aria-pressed="false" class="partner-btn text-xl font-black tracking-tighter sm:text-2xl">Macro XE</button>
         </div>
+        <p class="mt-3 text-center text-[11px] text-charcoal/40">Klik logo untuk melihat jadwal di bioskop tersebut</p>
     </div>
 </section>
 
@@ -445,6 +446,7 @@
             <p class="fade-up max-w-xs text-sm text-gray-500">Jam tayang yang sudah lewat otomatis dinonaktifkan.</p>
         </div>
 
+        <div id="schedule-active-filter" class="mt-4 hidden flex-wrap items-center gap-2"></div>
         <div id="schedule-dates" class="mt-6 flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
         <div id="schedule-list" class="mt-6 space-y-4"></div>
     </div>
