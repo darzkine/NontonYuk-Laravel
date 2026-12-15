@@ -41,6 +41,22 @@
                         </span>
                         Lihat Jadwal
                     </a>
+                    <a href="{{ url('anime') }}" class="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-white/90 px-4 py-2.5 text-sm font-bold text-forest shadow-sm transition hover:border-forest hover:bg-lime-soft/50">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 text-green-text" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="3"/>
+                            <path d="m10 9 5 3-5 3V9Z" fill="currentColor" stroke="none"/>
+                        </svg>
+                        Nonton Anime
+                        <span class="rounded-full bg-lime px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-forest">Free</span>
+                    </a>
+                    <a href="{{ url('soundtracks') }}" class="inline-flex items-center gap-2 rounded-full border border-teal/25 bg-forest px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 text-lime" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        Soundtrack Bioskop
+                    </a>
                 </div>
 
                 <div class="mt-8 h-px w-full max-w-md bg-gradient-to-r from-gray-300/80 to-transparent"></div>

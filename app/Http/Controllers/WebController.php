@@ -43,4 +43,20 @@ class WebController extends Controller
             'activePage' => 'admin',
         ]);
     }
+
+    public function anime(): View
+    {
+        return view('anime', [
+            'pageTitle' => 'Nonton Anime Free — NontonYuk x AniCine',
+            'activePage' => 'anime',
+        ]);
+    }
+
+    public function soundtracks(): View
+    {
+        return view('soundtracks', [
+            'pageTitle' => 'Soundtrack Bioskop & Anime — NontonYuk',
+            'activePage' => 'soundtracks',
+        ]);
+    }
 }

@@ -19,7 +19,8 @@
                     $links = [
                         ['label' => 'Sedang Tayang', 'href' => url('/') . '#now-showing', 'key' => 'now'],
                         ['label' => 'Jadwal Bioskop', 'href' => url('/') . '#jadwal', 'key' => 'jadwal'],
-                        ['label' => 'Promo & Studio', 'href' => url('/') . '#promo', 'key' => 'promo'],
+                        ['label' => 'Anime Free', 'href' => url('anime'), 'key' => 'anime'],
+                        ['label' => 'Soundtrack', 'href' => url('soundtracks'), 'key' => 'soundtracks'],
                         ['label' => 'Tiket Saya', 'href' => url('my-tickets'), 'key' => 'tickets'],
                     ];
                 @endphp
@@ -50,7 +51,8 @@
             <div class="flex flex-col gap-1">
                 <a href="{{ url('/') }}#now-showing" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Sedang Tayang</a>
                 <a href="{{ url('/') }}#jadwal" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Jadwal Bioskop</a>
-                <a href="{{ url('/') }}#promo" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Promo &amp; Studio</a>
+                <a href="{{ url('anime') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Anime Free</a>
+                <a href="{{ url('soundtracks') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Soundtrack Bioskop</a>
                 <a href="{{ url('my-tickets') }}" class="rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/80 hover:bg-bg">Tiket Saya</a>
             </div>
             <div id="nav-auth-mobile" class="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3"></div>

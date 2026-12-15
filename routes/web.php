@@ -7,3 +7,5 @@ Route::get('/', [WebController::class, 'index']);
 Route::get('/booking/{movieId}', [WebController::class, 'booking'])->whereNumber('movieId');
 Route::get('/my-tickets', [WebController::class, 'myTickets']);
 Route::get('/admin', [WebController::class, 'admin']);
+Route::get('/anime', [WebController::class, 'anime']);
+Route::get('/soundtracks', [WebController::class, 'soundtracks']);

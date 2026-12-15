@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BioskopController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\PartnerApiController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -40,4 +41,22 @@ Route::prefix('admin')->middleware('apiauth:admin')->group(function () {
 
     Route::get('bookings', [AdminController::class, 'bookings']);
     Route::post('bookings/{id}/cancel', [AdminController::class, 'cancelBooking'])->whereNumber('id');
+});
+
+// Partner APIs (AniCine & Soundtrack Catalog)
+Route::prefix('partner')->group(function () {
+    Route::get('anime', [PartnerApiController::class, 'animeList']);
+    Route::get('anime/meta', [PartnerApiController::class, 'animeMeta']);
+    Route::get('anime/trending', [PartnerApiController::class, 'animeTrending']);
+    Route::get('anime/theatrical', [PartnerApiController::class, 'animeTheatrical']);
+    Route::get('anime/{id}', [PartnerApiController::class, 'animeDetail'])->whereNumber('id');
+
+    Route::get('soundtracks', [PartnerApiController::class, 'soundtracks']);
+    Route::get('soundtracks/{slugOrId}', [PartnerApiController::class, 'soundtrackDetail']);
+    Route::get('soundtracks/{slugOrId}/audio', [PartnerApiController::class, 'soundtrackAudio']);
+    Route::get('works', [PartnerApiController::class, 'soundtrackWorks']);
+
+    Route::post('soundtracks/auth/login', [PartnerApiController::class, 'soundtrackLogin']);
+    Route::post('soundtracks/auth/register', [PartnerApiController::class, 'soundtrackRegister']);
+    Route::post('soundtracks/auth/refresh', [PartnerApiController::class, 'soundtrackRefresh']);
 });
