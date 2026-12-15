@@ -100,9 +100,13 @@
     }
 
     async function apiFetch(path, options) {
-        var res = await fetch(BASE + path.replace(/^\//, ''), options || { headers: { 'Accept': 'application/json' } });
-        var json = await res.json().catch(function () { return null; });
-        return { ok: res.ok, status: res.status, json: json };
+        try {
+            var res = await fetch(BASE + path.replace(/^\//, ''), options || { headers: { 'Accept': 'application/json' } });
+            var json = await res.json().catch(function () { return null; });
+            return { ok: res.ok, status: res.status, json: json };
+        } catch (err) {
+            return { ok: false, status: 0, json: { message: 'Tidak dapat terhubung ke server. Coba lagi.' } };
+        }
     }
 
     function formatDuration(ms) {
@@ -238,7 +242,7 @@
         renderPagination(pag);
     }
 
-    async function playTrack(track) {
+    async function playTrack(track, isRetry) {
         var token = getAccessToken();
         if (!token) {
             state.pendingPlayTrack = track;
@@ -253,15 +257,16 @@
             }
         });
 
-        if (res.status === 401 && getRefreshToken()) {
+        if (res.status === 401 && !isRetry && getRefreshToken()) {
             var ref = await apiFetch('api/partner/soundtracks/auth/refresh', {
                 method: 'POST',
                 headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                 body: JSON.stringify({ refresh_token: getRefreshToken() })
             });
-            if (ref.ok && ref.json && ref.json.access_token) {
-                saveSession(ref.json.access_token, ref.json.refresh_token, ref.json.user);
-                return playTrack(track);
+            var refData = (ref.json && ref.json.data) || ref.json || {};
+            if (ref.ok && refData.access_token) {
+                saveSession(refData.access_token, refData.refresh_token || getRefreshToken(), refData.user || getUser());
+                return playTrack(track, true);
             }
             clearSession();
             state.pendingPlayTrack = track;
@@ -269,15 +274,28 @@
             return;
         }
 
-        if (!res.ok || !res.json || !res.json.data || !res.json.data.audio_url) {
-            window.alert((res.json && res.json.message) || 'Audio tidak dapat diputar saat ini.');
+        if (res.status === 401) {
+            clearSession();
+            state.pendingPlayTrack = track;
+            openAuthModal('login');
+            return;
+        }
+
+        var audioData = (res.json && res.json.data) || res.json || {};
+        if (!res.ok || !audioData.audio_url) {
+            var msg = (res.json && res.json.message) || 'Audio belum tersedia untuk lagu ini.';
+            if (window.NyUi && window.NyUi.toast) {
+                window.NyUi.toast(msg, 'error');
+            } else {
+                window.alert(msg);
+            }
             return;
         }
 
         playerCover.src = track.cover || '';
-        playerTitle.textContent = res.json.data.track_title || track.title;
+        playerTitle.textContent = audioData.track_title || track.title;
         playerMeta.textContent = track.meta || 'Soundtrack Catalog';
-        audioEl.src = res.json.data.audio_url;
+        audioEl.src = audioData.audio_url;
         playerBar.classList.remove('hidden');
         audioEl.play().catch(function () {});
     }
@@ -369,13 +387,14 @@
             body: JSON.stringify(body)
         });
 
-        if (!res.ok || !res.json || !res.json.access_token) {
+        var authData = (res.json && res.json.data) || res.json || {};
+        if (!res.ok || !authData.access_token) {
             authError.textContent = (res.json && res.json.message) || 'Autentikasi gagal. Periksa data Anda.';
             authError.classList.remove('hidden');
             return;
         }
 
-        saveSession(res.json.access_token, res.json.refresh_token, res.json.user);
+        saveSession(authData.access_token, authData.refresh_token, authData.user);
         closeAuthModal();
         if (state.pendingPlayTrack) {
             var t = state.pendingPlayTrack;
