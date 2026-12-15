@@ -93,6 +93,6 @@
 </div>
 @endsection
 
-@push('scripts')
+@section('scripts')
 <script src="{{ url('assets/js/anime.js') }}" defer></script>
-@endpush
+@endsection

@@ -133,6 +133,6 @@
 </div>
 @endsection
 
-@push('scripts')
+@section('scripts')
 <script src="{{ url('assets/js/soundtracks.js') }}" defer></script>
-@endpush
+@endsection
