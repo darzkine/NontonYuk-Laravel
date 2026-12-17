@@ -1,4 +1,4 @@
-﻿@extends('layouts.main')
+@extends('layouts.main')
 
 @section('content')
 <script>
@@ -160,12 +160,12 @@
                     </div>
 
                     <button type="button" id="btn-book" class="btn-lime mt-5 w-full" disabled>
-                        <span data-submit-label>Konfirmasi &amp; Bayar Tiket</span>
+                        <span data-submit-label>Lanjut ke Pembayaran</span>
                         <span data-submit-spinner class="hidden h-4 w-4 animate-spin rounded-full border-2 border-forest/30 border-t-forest"></span>
                     </button>
 
                     <p class="mt-3 text-center text-[11px] leading-relaxed text-white/30">
-                        Pembayaran disimulasikan. E-ticket langsung terbit setelah konfirmasi.
+                        Kursi dikunci selama 10 menit untuk menyelesaikan pembayaran.
                     </p>
                 </div>
 

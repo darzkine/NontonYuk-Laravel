@@ -26,12 +26,20 @@
     function ticketCard(booking) {
         var poster = window.NyUI.posterFrame(booking.poster_path, booking.movie_title, 'aspect-[2/3] w-full rounded-xl');
         var seats = (booking.seat_codes || []).join(', ') || '—';
+        var payBtn = booking.is_payable
+            ? '<a href="' + window.NyApi.BASE + 'payment/' + encodeURIComponent(booking.booking_code) + '" ' +
+                'class="no-print mt-3 block w-full rounded-full bg-lime px-3 py-1.5 text-center text-[11px] font-extrabold text-forest transition hover:bg-lime-hover">' +
+                'Bayar sekarang</a>'
+            : '';
         var cancelBtn = booking.is_cancellable
             ? '<button type="button" data-cancel-booking="' + booking.booking_id + '" ' +
                 'data-booking-code="' + window.NyUI.escapeHtml(booking.booking_code) + '" ' +
                 'class="no-print mt-2 w-full rounded-full border border-red-200 px-3 py-1.5 text-[11px] font-bold text-red-600 transition hover:bg-red-50">' +
                 'Batalkan tiket</button>'
             : '';
+        var statusNote = booking.payment_status === 'CANCELLED'
+            ? 'Dibatalkan'
+            : (booking.payment_status === 'PENDING' ? 'Menunggu pembayaran' : 'Tunjukkan ke petugas');
 
         return '<article class="ticket-card fade-up overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-black/5">' +
             '<div class="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">' +
@@ -64,8 +72,8 @@
                             window.NyUI.escapeHtml(booking.booking_code) + '</p>' +
                     '</div>' +
                     '<div class="barcode mt-4 h-10 w-full rounded opacity-80" aria-hidden="true"></div>' +
-                    '<p class="mt-2 text-right text-[10px] font-semibold text-gray-400">' +
-                        (booking.payment_status === 'CANCELLED' ? 'Dibatalkan' : 'Tunjukkan ke petugas') + '</p>' +
+                    '<p class="mt-2 text-right text-[10px] font-semibold text-gray-400">' + statusNote + '</p>' +
+                    payBtn +
                     cancelBtn +
                 '</div>' +
             '</div>' +

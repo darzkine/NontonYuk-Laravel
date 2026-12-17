@@ -428,7 +428,7 @@
 
         var mobileButton = $('mobile-book');
         if (mobileButton) {
-            mobileButton.textContent = state.selected.length > 0 ? 'Bayar sekarang' : 'Pilih kursi';
+            mobileButton.textContent = state.selected.length > 0 ? 'Lanjut bayar' : 'Pilih kursi';
         }
     }
 
@@ -524,11 +524,8 @@
                 seat_ids: state.selected
             });
 
-            window.NyUI.toast('Tiket berhasil dipesan!', 'success');
-            state.selected = [];
-            showTicket(data.booking);
-            await loadSeats(state.showtime.showtime_id);
-            await loadShowtimes();
+            window.NyUI.toast('Kursi dikunci! Mengalihkan ke pembayaran…', 'success');
+            window.location.href = window.NyApi.BASE + 'payment/' + encodeURIComponent(data.booking.booking_code);
         } catch (error) {
             if (error.status === 409) {
                 window.NyUI.toast(error.message, 'error');

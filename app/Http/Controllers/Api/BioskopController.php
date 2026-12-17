@@ -73,6 +73,7 @@ class BioskopController extends BaseApiController
 
     public function showtimes(Request $request): JsonResponse
     {
+        BookingController::expireStalePendingBookings();
         $sql = 'SELECT * FROM public.v_jadwal_bioskop_medan WHERE 1 = 1';
         $params = [];
         $now = self::jakartaNow();
@@ -132,6 +133,8 @@ class BioskopController extends BaseApiController
 
     public function seats(int $showtimeId): JsonResponse
     {
+        BookingController::expireStalePendingBookings($showtimeId);
+
         $row = DB::table('v_jadwal_bioskop_medan')
             ->where('showtime_id', $showtimeId)
             ->first();

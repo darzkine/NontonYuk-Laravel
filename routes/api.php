@@ -22,6 +22,8 @@ Route::get('studios', [BioskopController::class, 'studios']);
 
 // Customer bookings
 Route::post('bookings', [BookingController::class, 'create'])->middleware('apiauth');
+Route::get('bookings/{bookingCode}', [BookingController::class, 'show'])->where('bookingCode', '[A-Za-z0-9\-]+')->middleware('apiauth');
+Route::post('bookings/{bookingId}/pay', [BookingController::class, 'pay'])->whereNumber('bookingId')->middleware('apiauth');
 Route::post('bookings/{bookingId}/cancel', [BookingController::class, 'cancel'])->whereNumber('bookingId')->middleware('apiauth');
 Route::get('my-bookings', [BookingController::class, 'index'])->middleware('apiauth');
 

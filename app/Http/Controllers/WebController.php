@@ -28,6 +28,15 @@ class WebController extends Controller
         ]);
     }
 
+    public function payment(string $bookingCode): View
+    {
+        return view('payment', [
+            'pageTitle' => 'Pembayaran Tiket — NontonYuk',
+            'activePage' => 'booking',
+            'bookingCode' => strtoupper($bookingCode),
+        ]);
+    }
+
     public function myTickets(): View
     {
         return view('my_tickets', [
